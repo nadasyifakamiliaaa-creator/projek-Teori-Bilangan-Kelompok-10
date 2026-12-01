@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7ee0ff">
+<title>PrimeQuest: Petualangan Bilangan Prima</title>
+<style>
+:root{
+  --ink:#2d3047;--muted:#6b6f86;--pri:#ff7a59;--ok:#2bb673;--bad:#ef476f;--warn:#ffb703;
+  --blue:#3a86ff;--purple:#8338ec;--card:#fff;--src0:#3a86ff;--src1:#fb8500;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,#7ee0ff 0%,#b8f3d4 50%,#ffe9a8 100%);background-attachment:fixed;
+  -webkit-tap-highlight-color:transparent;line-height:1.45}
+h1,h2,h3,h4{margin:.3em 0 .4em;line-height:1.2}
+p{margin:.45em 0}
+.screen{display:none;max-width:760px;margin:0 auto;padding:12px 12px 48px;min-height:100vh}
+.screen.active{display:block;animation:fadeIn .35s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.1);margin:12px 0}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.mono{font-family:Consolas,"Courier New",monospace}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:16px;padding:12px 18px;min-height:50px;cursor:pointer;
+  color:#fff;background:var(--pri);box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .08s,filter .2s;margin:4px;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn:disabled{filter:grayscale(.7) opacity(.6);cursor:default}
+.btn.green{background:var(--ok)}.btn.red{background:var(--bad)}.btn.blue{background:var(--blue)}.btn.purple{background:var(--purple)}
+.btn.yellow{background:var(--warn);color:#3b2a00}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid #dde}
+.btn.big{font-size:1.2rem;min-height:60px;padding:14px 22px}
+.btn.wide{display:block;width:100%;margin:10px 0}
+.btn.sm{min-height:42px;padding:8px 12px;font-size:.95rem}
+.linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;cursor:pointer;padding:4px;text-decoration:underline}
+
+/* MENU */
+.logo{text-align:center;padding:18px 8px 6px}
+.logo .ico{font-size:4rem;animation:bob 2.4s ease-in-out infinite;display:inline-block}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.logo h1{font-size:clamp(1.9rem,7vw,3rem);color:#fff;text-shadow:0 3px 0 #ff7a59,0 6px 14px rgba(0,0,0,.2);letter-spacing:1px;margin:.1em 0}
+.logo .sub{font-weight:700;color:#5a3e9e;font-size:1.1rem}
+.statrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill{background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+
+/* FACT */
+.fact{background:#fff8d6;border:3px dashed #ffc94d;border-radius:18px;padding:12px 14px;margin:14px 0}
+.fact b{color:#b5651d}
+
+/* MAP */
+.lvcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-left:10px solid var(--c);border-radius:20px;
+  padding:14px;box-shadow:0 6px 16px rgba(0,0,0,.1);cursor:pointer;font:inherit;color:inherit;transition:transform .15s}
+.lvcard:active{transform:scale(.98)}
+.lvcard.locked{filter:grayscale(1);opacity:.65}
+.lvicon{font-size:2.6rem;width:58px;text-align:center}
+.lvinfo{flex:1}
+.lvnum{font-size:.85rem;font-weight:700;color:var(--muted)}
+.lvname{font-size:1.15rem;font-weight:800}
+.lvsub{font-size:.9rem;color:var(--muted)}
+.lvstars{text-align:right;white-space:nowrap}
+.lvbest{font-size:.75rem;color:var(--muted)}
+.path{text-align:center;font-size:1.6rem;color:#fff;line-height:1;margin:2px 0;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.star{font-size:1.4rem;color:#d7d7e0}.star.on{color:#ffbe0b;text-shadow:0 1px 0 #b57f00}
+.bigstars .star{font-size:3rem;display:inline-block;animation:pop .5s backwards}
+.bigstars .star:nth-child(2){animation-delay:.15s}.bigstars .star:nth-child(3){animation-delay:.3s}
+
+/* GAME HEADER */
+.ghead{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);
+  border-radius:18px;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.ghead .title{flex:1;font-weight:800;font-size:1rem;text-align:center;line-height:1.2}
+.gstat{text-align:center;font-weight:700;font-size:.95rem;margin:8px 0 0;color:#40406a;background:rgba(255,255,255,.7);border-radius:12px;padding:6px}
+
+/* FEEDBACK */
+.fb{display:none;border-radius:16px;padding:12px 14px;margin:10px 0;font-size:1rem}
+.fb.show{display:block;animation:pop .3s}
+.fb.good{background:#dcfce7;border:2px solid #34c77b}
+.fb.bad{background:#ffe1e7;border:2px solid #ef476f}
+.fb.info{background:#e3efff;border:2px solid #7aa9ff}
+.steps{margin:6px 0;padding-left:22px;font-family:Consolas,"Courier New",monospace;font-size:.95rem}
+.concl{font-weight:700}
+.concl.good{color:#1a7f4b}.concl.bad{color:#c1123f}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+/* LEVEL 1 GRID */
+.msg{font-size:1.02rem}
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:540px;margin:0 auto;background:#fff;padding:8px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.cell{position:relative;aspect-ratio:1/1;border:2px solid #cfe3ff;background:#f4f9ff;border-radius:10px;font:inherit;font-weight:800;
+  font-size:clamp(12px,3.6vw,18px);color:var(--ink);cursor:pointer;padding:0;touch-action:manipulation;transition:background .2s}
+.cell.one{background:#d9d9de;color:#888;border-color:#bbb}
+.cell.x{background:var(--cx,#ffadad);color:rgba(0,0,0,.45);border-color:transparent}
+.cell.x::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:rgba(80,0,0,.55);transform:rotate(-35deg);border-radius:2px}
+.cell.prime{background:#fff3a3;border:3px solid #ff9f1c;border-radius:50%;color:#a24b00;animation:pop .35s}
+.cell.hl{box-shadow:0 0 0 4px #3a86ff;animation:pulse .6s 3}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.ctrl{text-align:center;margin:10px 0}
+.plist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.pchip{background:#fff3a3;border:2px solid #ff9f1c;border-radius:999px;padding:4px 10px;font-weight:800;color:#a24b00}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:.8rem;margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
+
+/* LEVEL 2 & 5 */
+.bignum{font-size:clamp(3.5rem,16vw,5.5rem);font-weight:900;color:var(--purple);text-shadow:0 4px 0 #e0d0ff;line-height:1.1}
+.timer{height:16px;background:#eee;border-radius:999px;overflow:hidden;margin:10px auto;max-width:460px}
+.tbar{height:100%;width:100%;background:linear-gradient(90deg,#2bb673,#8be38f);transition:width .1s linear}
+.tbar.low{background:linear-gradient(90deg,#ef476f,#ff8fa3)}
+.ans2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ans2 .btn{flex:1;min-width:140px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opts .btn{margin:0;background:#fff;color:var(--ink);border:3px solid #cfd3ff;box-shadow:0 4px 0 #cfd3ff;font-size:1.1rem}
+.opts .btn.right{background:#dcfce7;border-color:#2bb673;box-shadow:0 4px 0 #2bb673}
+.opts .btn.wrong{background:#ffe1e7;border-color:#ef476f;box-shadow:0 4px 0 #ef476f}
+@media(max-width:420px){.opts{grid-template-columns:1fr}}
+.boss-area{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#3d1d5e,#6a2c91);color:#fff}
+.boss{font-size:4.2rem;line-height:1}
+.boss.hit{animation:hit .5s}
+@keyframes hit{20%{transform:translateX(-10px) rotate(-10deg);filter:brightness(2)}60%{transform:translateX(8px) rotate(8deg)}}
+.hpwrap{flex:1}
+.hpbar{height:18px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;margin:4px 0}
+.hpfill{height:100%;background:linear-gradient(90deg,#ff4d6d,#ffb3c1);transition:width .5s}
+.hearts{font-size:1.5rem;letter-spacing:2px}
+.hearts.hit{animation:shake .4s}
+.qcat{display:inline-block;background:#efe6ff;color:var(--purple);font-weight:800;border-radius:999px;padding:3px 12px;font-size:.85rem}
+.qtext{font-size:1.2rem;margin:10px 0}
+
+/* LEVEL 3 TREE */
+.tree-wrap{overflow-x:auto;padding:12px 6px}
+.tree{width:max-content;margin:0 auto}
+.tree ul{position:relative;display:flex;justify-content:center;margin:0;padding:18px 0 0}
+.tree > ul{padding-top:0}
+.tree li{list-style:none;position:relative;padding:18px 3px 0;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;border-top:3px solid #8aa57a;width:50%;height:18px}
+.tree li::after{right:auto;left:50%;border-left:3px solid #8aa57a}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0 none}
+.tree li:last-child::before{border-right:3px solid #8aa57a;border-radius:0 10px 0 0}
+.tree li:first-child::after{border-radius:10px 0 0 0}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:3px solid #8aa57a;width:0;height:18px}
+.tnode{min-width:46px;height:46px;padding:0 6px;border-radius:12px;border:3px solid #ff9f1c;background:#ffe8c7;font:inherit;font-weight:900;
+  font-size:1.05rem;color:#7a3e00;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+.tnode.inner{background:#f0f0f5;border-color:#b8b8c8;color:#555}
+.tnode.leaf{border-radius:50%;background:#c9f7d8;border-color:#2bb673;color:#11663a}
+.tnode.sel{box-shadow:0 0 0 4px #3a86ff;animation:pulse 1s infinite}
+.tree.mini .tnode{min-width:36px;height:36px;font-size:.9rem}
+.split{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:1.4rem;font-weight:800}
+.split input{width:90px;font:inherit;font-size:1.4rem;font-weight:800;text-align:center;border:3px solid #cfd3ff;border-radius:14px;padding:8px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.qbtn{min-width:46px;min-height:44px;border-radius:12px;border:2px solid #cfd3ff;background:#f5f6ff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;touch-action:manipulation}
+.tda-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.tda-grid{grid-template-columns:1fr}}
+.tda-grid > div{background:#f7fbff;border-radius:14px;padding:8px;overflow-x:auto}
+
+/* LEVEL 4 */
+.pairnums{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.fx{font-weight:900;font-size:1.25rem;border-radius:14px;padding:6px 14px;color:#fff}
+.fx.src0{background:var(--src0)}.fx.src1{background:var(--src1)}
+.dropzone{border-radius:16px;transition:background .15s,box-shadow .15s}
+.dropzone.over{box-shadow:0 0 0 4px #ffbe0b;background:#fffbe6}
+.poolrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:2px dashed #dde;margin:6px 0;min-height:64px}
+.plab{font-weight:800;min-width:76px}
+.plab.src0{color:var(--src0)}.plab.src1{color:var(--src1)}
+.cz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:50px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:50px;padding:4px 12px;border-radius:14px;
+  font-weight:900;font-size:1.35rem;color:#fff;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.chip.src0{background:var(--src0)}.chip.src1{background:var(--src1)}
+.chip.sel{outline:4px solid #ffbe0b;transform:translateY(-3px)}
+.chip.dragging{opacity:.3}
+.chip.ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.95}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.boxes{grid-template-columns:1fr}}
+.box{background:#fff;border:3px solid #dde;padding:10px;min-height:140px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.box.fpb{border-color:#7aa9ff}.box.kpk{border-color:#ffb36b}
+.boxlab{font-weight:900;font-size:1.3rem}
+.boxrule{font-size:.82rem;color:var(--muted);margin-bottom:6px}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(20,15,50,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+.modal.show{display:flex}
+.mbox{background:#fff;border-radius:24px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px;animation:pop .3s;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:12px}
+
+/* GURU */
+.guru h2{color:var(--purple)}
+.guru h3{color:#b5651d;margin-top:1em}
+.guru table{border-collapse:collapse;width:100%;font-size:.95rem}
+.guru td,.guru th{border:1px solid #dde;padding:6px;text-align:left}
+.guru th{background:#f3efff}
+.formula{background:#f3efff;border-radius:12px;padding:10px 14px;font-weight:700;margin:8px 0}
+
+/* CONFETTI */
+.conf{position:fixed;top:-30px;z-index:200;font-size:1.6rem;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+
+<!-- ===================== MENU ===================== -->
+<section class="screen active" id="scr-menu">
+  <div class="logo">
+    <div class="ico">🗺️</div>
+    <h1>PrimeQuest</h1>
+    <div class="sub">Petualangan Bilangan Prima</div>
+  </div>
+  <div class="card">
+    <p>👑 <b>Kerajaan Angka</b> sedang dikuasai para <b>monster Komposit</b>! Mereka menyamar sebagai bilangan dan membuat kekacauan.</p>
+    <p>Kamu adalah seorang <b>penjelajah</b> pemberani. Satu-satunya senjata yang dapat mengalahkan mereka adalah <b>bilangan prima</b>. Jelajahi 5 wilayah, kuasai bilangan prima, dan bebaskan Kerajaan Angka!</p>
+    <div class="statrow" id="menuStats"></div>
+  </div>
+  <button class="btn big wide green" onclick="openMap()">▶ Mulai Petualangan</button>
+  <button class="btn big wide purple" onclick="show('guru')">👩‍🏫 Untuk Guru</button>
+  <div class="fact"><b>💡 Tahukah Kamu?</b> <span class="factTxt"></span> <button class="linkbtn" onclick="newFact()">Fakta lain ›</button></div>
+  <div class="center"><button class="linkbtn" onclick="confirmReset()">🗑️ Hapus progres</button></div>
+</section>
+
+<!-- ===================== MAP ===================== -->
+<section class="screen" id="scr-map">
+  <div class="ghead">
+    <button class="btn ghost sm" onclick="show('menu')">⬅ Menu</button>
+    <div class="title">🗺️ Peta Kerajaan Angka</div>
+    <div style="width:70px"></div>
+  </div>
+  <div class="statrow" id="mapStats" style="margin-top:10px"></div>
+  <div id="mapList" style="margin-top:10px"></div>
+  <div class="fact"><b>💡 Tahukah Kamu?</b> <span class="factTxt"></span> <button class="linkbtn" onclick="newFact()">Fakta lain ›</button></div>
+</section>
+
+<!-- ===================== GAME ===================== -->
+<section class="screen" id="scr-game">
+  <div class="ghead">
+    <button class="btn ghost sm" onclick="leaveLevel()">⬅ Peta</button>
+    <div class="title" id="gTitle"></div>
+    <button class="btn yellow sm" onclick="doHint()">💡 Petunjuk</button>
+  </div>
+  <div class="gstat" id="gStat"></div>
+  <div id="gameBody"></div>
+  <div class="fact"><b>💡 Tahukah Kamu?</b> <span class="factTxt"></span> <button class="linkbtn" onclick="newFact()">Fakta lain ›</button></div>
+</section>
+
+<!-- ===================== GURU ===================== -->
+<section class="screen guru" id="scr-guru">
+  <div class="ghead">
+    <button class="btn ghost sm" onclick="show('menu')">⬅ Menu</button>
+    <div class="title">👩‍🏫 Untuk Guru</div>
+    <div style="width:70px"></div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Tujuan Pembelajaran</h2>
+    <p>Setelah memainkan PrimeQuest, peserta didik (SMP kelas 7–8, Fase D) diharapkan mampu:</p>
+    <ol>
+      <li>Menjelaskan pengertian bilangan prima dan bilangan komposit, termasuk alasan 1 bukan bilangan prima.</li>
+      <li>Menentukan semua bilangan prima dari 1 sampai 100 menggunakan Saringan Eratosthenes.</li>
+      <li>Menguji apakah suatu bilangan prima dengan uji pembagian (<i>trial division</i>) sampai √n, serta menjelaskan mengapa cukup sampai √n.</li>
+      <li>Menentukan faktorisasi prima suatu bilangan dengan pohon faktor dan menuliskannya dalam bentuk pangkat.</li>
+      <li>Memahami Teorema Dasar Aritmetika: faktorisasi prima suatu bilangan bersifat tunggal.</li>
+      <li>Menentukan FPB dan KPK dua bilangan menggunakan faktorisasi prima.</li>
+      <li>Menerapkan konsep-konsep di atas dalam soal campuran.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>📚 Ringkasan Materi</h2>
+
+    <h3>1. Definisi Bilangan Prima</h3>
+    <p><b>Bilangan prima</b> adalah bilangan asli yang lebih dari 1 dan tepat memiliki <b>dua faktor</b>, yaitu 1 dan bilangan itu sendiri. Contoh: 2, 3, 5, 7, 11, 13.</p>
+    <p><b>Bilangan komposit</b> adalah bilangan asli lebih dari 1 yang memiliki lebih dari dua faktor. Contoh: 4 (faktor 1, 2, 4), 12 (faktor 1, 2, 3, 4, 6, 12).</p>
+    <p><b>Bilangan 1</b> bukan prima dan bukan komposit karena hanya memiliki satu faktor. Jika 1 dianggap prima, faktorisasi prima tidak lagi tunggal (6 = 2 × 3 = 1 × 2 × 3 = …).</p>
+    <p><b>2</b> adalah satu-satunya bilangan prima genap; setiap bilangan genap lain habis dibagi 2.</p>
+    <p>Ada <b>25 bilangan prima</b> dari 1 sampai 100:<br>2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97.</p>
+
+    <h3>2. Uji Primalitas (Uji Pembagian)</h3>
+    <p>Untuk menguji apakah <i>n</i> prima, bagi <i>n</i> dengan setiap bilangan prima <i>p</i> ≤ √n.</p>
+    <ul>
+      <li>Jika ada yang habis membagi, maka <i>n</i> <b>komposit</b>.</li>
+      <li>Jika tidak ada yang habis membagi, maka <i>n</i> <b>prima</b>.</li>
+    </ul>
+    <div class="formula">Alasan: jika n = a × b dengan a ≤ b, maka a × a ≤ a × b = n, sehingga a ≤ √n. Jadi setiap bilangan komposit pasti punya faktor prima ≤ √n.</div>
+    <p><b>Contoh:</b> 91 → √91 ≈ 9,54 → cek 2, 3, 5, 7. Ternyata 91 : 7 = 13, jadi 91 = 7 × 13 (komposit).<br>
+       97 → √97 ≈ 9,85 → 97 tidak habis dibagi 2, 3, 5, maupun 7, jadi 97 prima.</p>
+    <p><b>Ciri habis dibagi:</b> 2 → bilangan genap; 3 → jumlah angka-angkanya habis dibagi 3; 5 → angka terakhir 0 atau 5.</p>
+
+    <h3>3. Saringan Eratosthenes</h3>
+    <ol>
+      <li>Tulis bilangan 1 sampai 100. Coret 1 (bukan prima).</li>
+      <li>Lingkari 2 (prima), lalu coret semua kelipatan 2 selain 2.</li>
+      <li>Lingkari bilangan terkecil berikutnya yang belum dicoret (3), lalu coret kelipatannya. Ulangi untuk 5 dan 7.</li>
+      <li>Berhenti ketika prima berikutnya <i>p</i> memenuhi p² &gt; 100 (yaitu 11, karena 11² = 121). Semua bilangan yang belum dicoret adalah prima.</li>
+    </ol>
+    <p>Pengamatan penting: saat mencoret kelipatan <i>p</i>, kelipatan pertama yang belum tercoret adalah <i>p²</i>, karena kelipatan yang lebih kecil sudah dicoret oleh prima sebelumnya.</p>
+
+    <h3>4. Teorema Dasar Aritmetika</h3>
+    <div class="formula">Setiap bilangan bulat lebih dari 1 adalah bilangan prima atau dapat dinyatakan sebagai hasil kali bilangan-bilangan prima secara tunggal (urutan faktor diabaikan).</div>
+    <p>Dalam pohon faktor, bilangan dipecah menjadi dua faktor sampai semua daun prima. Pohon boleh berbeda, hasilnya selalu sama. Contoh:</p>
+    <p>360 = 36 × 10 = (6 × 6) × (2 × 5) = 2 × 3 × 2 × 3 × 2 × 5<br>
+       360 = 2 × 180 = 2 × 2 × 90 = 2 × 2 × 2 × 45 = 2 × 2 × 2 × 3 × 3 × 5<br>
+       Keduanya: <b>360 = 2³ × 3² × 5</b>.</p>
+
+    <h3>5. FPB dan KPK dengan Faktorisasi Prima</h3>
+    <ul>
+      <li><b>FPB</b>: kalikan faktor prima yang <b>sama</b> (dimiliki kedua bilangan) dengan <b>pangkat terkecil</b>.</li>
+      <li><b>KPK</b>: kalikan <b>semua</b> faktor prima dengan <b>pangkat terbesar</b>.</li>
+    </ul>
+    <p><b>Contoh:</b> 72 = 2³ × 3² dan 60 = 2² × 3 × 5.<br>
+       FPB = 2² × 3 = 12; KPK = 2³ × 3² × 5 = 360.<br>
+       Cek: FPB × KPK = 12 × 360 = 4.320 = 72 × 60.</p>
+  </div>
+
+  <div class="card">
+    <h2>🕹️ Alur Permainan &amp; Penilaian</h2>
+    <table>
+      <tr><th>Level</th><th>Materi</th><th>Syarat lulus &amp; bintang</th></tr>
+      <tr><td>1. Hutan Eratosthenes</td><td>Saringan Eratosthenes, alasan 1 bukan prima, batas √100</td><td>Selesai menyaring. ⭐ berdasarkan jumlah coretan salah</td></tr>
+      <tr><td>2. Gerbang Primalitas</td><td>Uji pembagian sampai √n (10 soal, 15 detik/soal)</td><td>Minimal 6 benar. ⭐⭐⭐ = 9–10 benar</td></tr>
+      <tr><td>3. Menara Faktor</td><td>Pohon faktor, bentuk pangkat, Teorema Dasar Aritmetika (3 pohon)</td><td>Selesai 3 pohon. ⭐ berdasarkan kesalahan</td></tr>
+      <tr><td>4. Jembatan FPB &amp; KPK</td><td>FPB &amp; KPK dari faktorisasi prima (3 ronde, seret faktor)</td><td>Selesai 3 ronde. ⭐ berdasarkan kesalahan</td></tr>
+      <tr><td>5. Raja Komposit</td><td>Soal campuran level 1–4</td><td>Kalahkan boss (8 nyawa) sebelum 3 nyawa pemain habis. ⭐ = sisa nyawa</td></tr>
+    </table>
+    <p class="small muted">Memakai petunjuk sedikit mengurangi skor. Semua soal dibuat acak sehingga permainan dapat diulang. Progres tersimpan otomatis di peramban (localStorage).</p>
+  </div>
+
+  <div class="card">
+    <h2>💬 Saran Penggunaan di Kelas</h2>
+    <ul>
+      <li><b>Pembuka:</b> mainkan Level 1 bersama di layar proyektor, lalu diskusikan mengapa 1 bukan prima.</li>
+      <li><b>Diskusi Level 2:</b> minta siswa menjelaskan dengan kata-kata sendiri mengapa uji pembagian cukup sampai √n.</li>
+      <li><b>Level 3:</b> minta dua siswa membuat pohon faktor berbeda untuk bilangan yang sama, lalu bandingkan daunnya.</li>
+      <li><b>Level 4:</b> kaitkan dengan soal cerita (jadwal bertemu = KPK, membagi barang sama banyak = FPB).</li>
+      <li><b>Refleksi:</b> siswa mencatat satu fakta "Tahukah Kamu?" yang paling menarik bagi mereka.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== MODAL ===================== -->
+<div class="modal" id="modal"><div class="mbox" id="mBox"><h2 id="mTitle"></h2><div id="mBody"></div><div class="mbtns" id="mBtns"></div></div></div>
+
+<script>
+"use strict";
+/* ================= UTILITAS MATEMATIKA ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+function isPrime(n) { if (n < 2) return false; if (n % 2 === 0) return n === 2; for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false; return true; }
+function spf(n) { for (let i = 2; i * i <= n; i++) if (n % i === 0) return i; return n; } // faktor prima terkecil
+function factorize(n) { const m = {}; let d = 2; while (n > 1 && d * d <= n) { while (n % d === 0) { m[d] = (m[d] || 0) + 1; n /= d; } d++; } if (n > 1) m[n] = (m[n] || 0) + 1; return m; }
+const keysSorted = m => Object.keys(m).map(Number).sort((a, b) => a - b);
+function sup(e) { return e <= 1 ? '' : String(e).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); }
+const pe = (p, e) => p + sup(e);
+function formatFact(m) { return keysSorted(m).map(p => pe(p, m[p])).join(' × '); }
+function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
+function lcm(a, b) { return a / gcd(a, b) * b; }
+function fmtDec(x) { return (Math.round(x * 100) / 100).toString().replace('.', ','); }
+function fmtNum(x) { return x.toLocaleString('id-ID'); }
+function sqrtText(n) { const s = Math.sqrt(n); return Number.isInteger(s) ? `√${n} = ${s}` : `√${n} ≈ ${fmtDec(s)}`; }
+function listAtau(a) { if (a.length <= 1) return a.join(''); return a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' atau ' + a[a.length - 1]; }
+function primesUpTo(k) { return range(2, k).filter(isPrime); }
+function digitSum(n) { return String(n).split('').reduce((s, d) => s + +d, 0); }
+let uidC = 0; const uid = () => 'n' + (++uidC);
+
+function trialDivision(n) {
+  const lim = Math.floor(Math.sqrt(n)); const ps = primesUpTo(lim); const lines = []; let div = null;
+  for (const p of ps) {
+    if (n % p === 0) { lines.push(`${n} : ${p} = ${n / p} → <b>habis dibagi!</b>`); div = p; break; }
+    lines.push(`${n} : ${p} = ${Math.floor(n / p)} sisa ${n % p}`);
+  }
+  return { lim, ps, lines, div };
+}
+function trialHTML(n) {
+  const t = trialDivision(n);
+  let h = `<p>${sqrtText(n)}, jadi cukup cek pembagi prima ≤ ${t.lim}: <b>${t.ps.join(', ')}</b>.</p><ol class="steps">${t.lines.map(l => `<li>${l}</li>`).join('')}</ol>`;
+  if (t.div) h += `<p class="concl bad">➜ ${n} = ${t.div} × ${n / t.div}, jadi <b>${n} bukan prima</b> (komposit).</p>`;
+  else h += `<p class="concl good">➜ Tidak ada yang habis membagi ${n}, jadi <b>${n} prima</b>.</p>`;
+  return h;
+}
+function shortReason(n) {
+  if (isPrime(n)) { const t = trialDivision(n); return `${n} tidak habis dibagi ${listAtau(t.ps)} (semua prima ≤ √${n}), jadi faktornya hanya 1 dan ${n}.`; }
+  const d = spf(n); return `${n} = ${d} × ${n / d}, jadi ${n} punya faktor selain 1 dan dirinya sendiri.`;
+}
+function ladder(n) { const out = []; let x = n; while (x > 1) { const p = spf(x); out.push(`${x} : ${p} = ${x / p}`); x /= p; } return out.join('<br>'); }
+
+function factDistractors(n, count) {
+  const m = factorize(n), ps = keysSorted(m), correct = formatFact(m), out = new Set();
+  ps.forEach(p => { const c = { ...m }; c[p]++; out.add(formatFact(c)); });
+  ps.forEach(p => { if (m[p] > 1) { const c = { ...m }; c[p]--; out.add(formatFact(c)); } });
+  if (ps.length >= 2) { const c = { ...m }; [c[ps[0]], c[ps[1]]] = [c[ps[1]], c[ps[0]]]; out.add(formatFact(c)); }
+  ps.forEach(p => { if (m[p] >= 2) { // ganti p² dengan bilangan komposit (pengecoh: faktor tidak prima)
+    const pieces = []; ps.forEach(q => { if (q === p) { pieces.push(String(p * p)); if (m[p] > 2) pieces.push(pe(p, m[p] - 2)); } else pieces.push(pe(q, m[q])); });
+    out.add(pieces.join(' × ')); } });
+  [7, 11, 13].forEach(q => { if (!m[q]) out.add(formatFact({ ...m, [q]: 1 })); });
+  out.delete(correct);
+  return shuffle([...out]).slice(0, count);
+}
+function numOpts(ans, cands) {
+  const s = new Set(); shuffle(cands.slice()).forEach(c => { if (Number.isInteger(c) && c > 0 && c !== ans && s.size < 3) s.add(c); });
+  let k = 1; while (s.size < 3) { if (ans + k !== ans) s.add(ans + k); k++; }
+  return shuffle([ans, ...s]);
+}
+function genPair() {
+  for (;;) {
+    const g = pick([2, 3, 4, 6, 8, 9, 10, 12, 14, 15, 18, 20]); const x = rand(2, 10), y = rand(2, 10);
+    if (x === y) continue; let a = g * x, b = g * y; if (a > b) [a, b] = [b, a];
+    if (b > 200 || a < 8 || b % a === 0) continue;
+    return [a, b];
+  }
+}
+function fpbKpkParts(a, b) {
+  const fa = factorize(a), fb = factorize(b); const all = keysSorted({ ...fa, ...fb });
+  const mn = {}, mx = {};
+  all.forEach(p => { const ea = fa[p] || 0, eb = fb[p] || 0; if (ea && eb) mn[p] = Math.min(ea, eb); mx[p] = Math.max(ea, eb); });
+  return { fa, fb, mn, mx };
+}
+function fpbKpkExplain(a, b) {
+  const { fa, fb, mn, mx } = fpbKpkParts(a, b);
+  return `<p>${a} = ${formatFact(fa)}<br>${b} = ${formatFact(fb)}</p>
+  <p><b>FPB</b>: faktor prima yang <b>sama</b>, pangkat <b>terkecil</b> → ${formatFact(mn)} = <b>${gcd(a, b)}</b></p>
+  <p><b>KPK</b>: <b>semua</b> faktor prima, pangkat <b>terbesar</b> → ${formatFact(mx)} = <b>${lcm(a, b)}</b></p>`;
+}
+
+const POOL3 = [36, 48, 60, 72, 84, 90, 96, 100, 108, 120, 126, 140, 144, 150, 168, 180, 198, 210, 240, 252, 270, 300, 330, 360];
+const PR_20_200 = range(20, 200).filter(isPrime);
+const ODDCOMP = range(21, 200).filter(n => n % 2 && n % 5 && !isPrime(n)); // komposit ganjil yang "terlihat" prima
+const TRICKY = range(10, 200).filter(n => !isPrime(n) && n % 2 && n % 3 && n % 5); // 49, 77, 91, 119, 121, ...
+
+/* ================= DATA ================= */
+const FACTS = [
+  '2 adalah satu-satunya bilangan prima genap. Semua bilangan genap lain habis dibagi 2.',
+  'Bilangan prima tak hingga banyaknya! Euclid membuktikannya sekitar 300 SM.',
+  'Ada tepat 25 bilangan prima dari 1 sampai 100.',
+  'Eratosthenes, penemu "saringan" bilangan prima, juga orang pertama yang memperkirakan keliling Bumi — lebih dari 2.000 tahun lalu!',
+  'Prima kembar adalah pasangan prima yang selisihnya 2, misalnya (11, 13) dan (17, 19). Sampai sekarang belum diketahui apakah banyaknya tak hingga.',
+  'Konjektur Goldbach: setiap bilangan genap lebih dari 2 adalah jumlah dua bilangan prima (contoh 20 = 7 + 13). Belum ada yang bisa membuktikannya!',
+  'Bilangan prima terbesar yang diketahui (ditemukan 2024) adalah 2¹³⁶²⁷⁹⁸⁴¹ − 1, panjangnya lebih dari 41 juta angka!',
+  'Keamanan belanja online dan aplikasi bank memakai bilangan prima raksasa (kriptografi RSA).',
+  'Beberapa jenis tonggeret (serangga) di Amerika muncul setiap 13 atau 17 tahun — keduanya bilangan prima!',
+  'Setiap bilangan prima yang lebih besar dari 3 selalu berbentuk 6k − 1 atau 6k + 1, misalnya 29 = 6×5 − 1 dan 31 = 6×5 + 1.',
+  'Selain 2 dan 5, setiap bilangan prima pasti berakhiran angka 1, 3, 7, atau 9.',
+  'Dahulu beberapa matematikawan menganggap 1 sebagai bilangan prima. Sekarang tidak, agar faktorisasi prima tetap tunggal.',
+  'Jika jumlah angka-angka suatu bilangan habis dibagi 3, bilangan itu juga habis dibagi 3. Contoh: 111 → 1+1+1 = 3, jadi 111 = 3 × 37.',
+  'Bilangan 1 bukan prima dan juga bukan komposit — ia istimewa!'
+];
+const LEVELS = [
+  { name: 'Hutan Eratosthenes', icon: '🌳', sub: 'Saringan Eratosthenes', color: '#2bb673',
+    intro: `<p>🌲 Para monster Komposit bersembunyi di antara angka 1–100 di Hutan Eratosthenes. Gunakan <b>Saringan Eratosthenes</b> untuk mengusir mereka!</p>
+    <ol><li>Ketuk angka <b>1</b> terlebih dahulu.</li><li>Ketuk bilangan <b>terkecil</b> yang belum dicoret — itulah bilangan prima.</li><li>Ketuk semua <b>kelipatannya</b> untuk mencoretnya.</li><li>Ulangi sampai saringan selesai!</li></ol>
+    <p class="small muted">Hati-hati: mencoret angka yang salah akan dihitung sebagai kesalahan.</p>` },
+  { name: 'Gerbang Primalitas', icon: '🚪', sub: 'Uji Prima', color: '#3a86ff',
+    intro: `<p>🛡️ Penjaga Gerbang Primalitas akan menunjukkan <b>10 bilangan</b> (10–200). Jawab <b>Prima</b> atau <b>Bukan Prima</b> sebelum waktu (15 detik) habis!</p>
+    <p>Senjatamu: <b>uji pembagian</b> — bagi bilangan dengan prima 2, 3, 5, 7, 11, 13 … sampai √n.</p>
+    <p class="small muted">Butuh minimal 6 jawaban benar untuk membuka gerbang.</p>` },
+  { name: 'Menara Faktor', icon: '🗼', sub: 'Pohon Faktor', color: '#ff9f1c',
+    intro: `<p>🗼 Menara Faktor hanya bisa didaki dengan membangun <b>pohon faktor</b>.</p>
+    <ol><li>Ketuk bilangan komposit (kotak oranye).</li><li>Pecah menjadi dua faktor, misalnya 36 = 4 × 9.</li><li>Teruskan sampai semua daun berupa bilangan prima (lingkaran hijau).</li><li>Tulis hasilnya dalam bentuk pangkat.</li></ol>
+    <p class="small muted">Ada 3 pohon yang harus kamu bangun.</p>` },
+  { name: 'Jembatan FPB & KPK', icon: '🌉', sub: 'FPB & KPK', color: '#8338ec',
+    intro: `<p>🌉 Jembatan menuju istana runtuh! Sambungkan kembali dengan <b>FPB</b> dan <b>KPK</b>.</p>
+    <ul><li><b>FPB</b>: faktor prima yang <b>sama</b>, pilih pangkat <b>terkecil</b>.</li><li><b>KPK</b>: <b>semua</b> faktor prima, pilih pangkat <b>terbesar</b>.</li></ul>
+    <p>Seret setiap faktor ke kotak FPB atau KPK (atau ketuk faktor, lalu ketuk kotaknya). Faktor yang tidak diperlukan biarkan saja.</p>
+    <p class="small muted">Ada 3 ronde.</p>` },
+  { name: 'Raja Komposit', icon: '👑', sub: 'Pertarungan Boss', color: '#ef476f',
+    intro: `<p>👹 <b>Raja Komposit</b> menunggumu di istana! Jawab soal campuran dari semua level.</p>
+    <ul><li>Jawaban benar ➜ nyawa Raja berkurang (ia punya 8 nyawa).</li><li>Jawaban salah / waktu habis ➜ nyawamu berkurang (kamu punya 3 ❤️).</li><li>Setiap soal punya waktu 30 detik.</li></ul>
+    <p>Bebaskan Kerajaan Angka! 💪</p>` }
+];
+
+/* ================= PROGRES (localStorage) ================= */
+const SAVE_KEY = 'primequest_progress_v1';
+let progress = { stars: [0, 0, 0, 0, 0], best: [0, 0, 0, 0, 0] };
+function loadProgress() {
+  try {
+    const s = localStorage.getItem(SAVE_KEY);
+    if (s) { const p = JSON.parse(s); if (p && Array.isArray(p.stars) && p.stars.length === 5 && Array.isArray(p.best)) progress = p; }
+  } catch (e) { /* localStorage tidak tersedia, progres tidak disimpan */ }
+}
+function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) { } }
+const isUnlocked = i => i === 0 || progress.stars[i - 1] > 0;
+const totalStars = () => progress.stars.reduce((a, b) => a + b, 0);
+const totalScore = () => progress.best.reduce((a, b) => a + b, 0);
+
+/* ================= NAVIGASI & UI UMUM ================= */
+let timers = [];
+function clearTimers() { timers.forEach(clearInterval); timers = []; }
+function show(id) {
+  clearTimers();
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $('#scr-' + id).classList.add('active');
+  if (id === 'menu') renderMenu();
+  if (id === 'map') renderMap();
+  window.scrollTo(0, 0);
+}
+function starsHTML(n) { return [1, 2, 3].map(k => `<span class="star ${k <= n ? 'on' : ''}">★</span>`).join(''); }
+function renderMenu() {
+  $('#menuStats').innerHTML = `<span class="pill">⭐ ${totalStars()} / 15</span><span class="pill">🏆 Skor ${totalScore()}</span><span class="pill">🗺️ Level ${Math.min(5, progress.stars.filter(s => s > 0).length + 1)}</span>`;
+}
+function openMap() { show('map'); }
+function renderMap() {
+  $('#mapStats').innerHTML = `<span class="pill">⭐ ${totalStars()} / 15</span><span class="pill">🏆 Skor ${totalScore()}</span>`;
+  $('#mapList').innerHTML = LEVELS.map((L, i) => {
+    const un = isUnlocked(i);
+    return `<button class="lvcard ${un ? '' : 'locked'}" style="--c:${L.color}" onclick="startLevel(${i})">
+      <div class="lvicon">${un ? L.icon : '🔒'}</div>
+      <div class="lvinfo"><div class="lvnum">Level ${i + 1}</div><div class="lvname">${L.name}</div><div class="lvsub">${L.sub}</div></div>
+      <div class="lvstars">${starsHTML(progress.stars[i])}${progress.best[i] ? `<div class="lvbest">Skor terbaik: ${progress.best[i]}</div>` : ''}</div></button>`;
+  }).join('<div class="path">⋮</div>');
+}
+let modalOnClose = null;
+function modal(title, html, btns, onClose) {
+  $('#mTitle').innerHTML = title; $('#mBody').innerHTML = html;
+  const bx = $('#mBtns'); bx.innerHTML = ''; modalOnClose = onClose || null;
+  (btns || [{ label: 'OK' }]).forEach(b => {
+    const el = document.createElement('button'); el.className = 'btn ' + (b.cls || ''); el.innerHTML = b.label;
+    el.onclick = () => { closeModal(); b.fn && b.fn(); };
+    bx.appendChild(el);
+  });
+  $('#modal').classList.add('show'); $('#mBox').scrollTop = 0;
+}
+function closeModal() { $('#modal').classList.remove('show'); const f = modalOnClose; modalOnClose = null; f && f(); }
+function newFact() { const f = pick(FACTS); $$('.factTxt').forEach(el => el.textContent = f); }
+function confirmReset() {
+  modal('Hapus progres?', '<p>Semua bintang dan skor akan dihapus. Yakin?</p>', [
+    { label: 'Batal', cls: 'ghost' },
+    { label: 'Ya, hapus', cls: 'red', fn: () => { progress = { stars: [0, 0, 0, 0, 0], best: [0, 0, 0, 0, 0] }; saveProgress(); renderMenu(); } }
+  ]);
+}
+function confetti() {
+  const em = ['🎉', '⭐', '✨', '🎊', '🔢', '👑'];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement('span'); s.className = 'conf'; s.textContent = pick(em);
+    s.style.left = Math.random() * 100 + 'vw'; s.style.animationDuration = (2 + Math.random() * 2) + 's'; s.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 5000);
+  }
+}
+
+/* ================= KERANGKA LEVEL ================= */
+let G = { lv: 0, mistakes: 0, hints: 0, paused: false };
+const GB = () => $('#gameBody');
+function setStat(h) { $('#gStat').innerHTML = h; }
+function startLevel(i) {
+  if (!isUnlocked(i)) { modal('🔒 Masih terkunci', `<p>Selesaikan <b>Level ${i}: ${LEVELS[i - 1].name}</b> terlebih dahulu untuk membuka wilayah ini.</p>`); return; }
+  G = { lv: i, mistakes: 0, hints: 0, paused: false };
+  show('game'); const L = LEVELS[i];
+  $('#gTitle').innerHTML = `${L.icon} ${L.name}`; GB().innerHTML = ''; setStat(''); newFact();
+  modal(`${L.icon} Level ${i + 1}: ${L.name}`, L.intro, [{ label: 'Mulai! 🚀', cls: 'green', fn: () => LV[i].start() }]);
+}
+function leaveLevel() { clearTimers(); $('#modal').classList.remove('show'); modalOnClose = null; show('map'); }
+function doHint() {
+  const lv = LV[G.lv]; const h = lv && lv.hint ? lv.hint() : null;
+  if (!h) { modal('💡 Petunjuk', '<p>Tidak ada petunjuk untuk langkah ini.</p>'); return; }
+  G.hints++; G.paused = true; lv.stat && lv.stat();
+  modal('💡 Petunjuk', h + '<p class="small muted">(Memakai petunjuk sedikit mengurangi skor.)</p>', [{ label: 'Oke, mengerti!', cls: 'green' }], () => { G.paused = false; });
+}
+function finishLevel(i, passed, stars, score, note) {
+  clearTimers(); score = Math.max(0, Math.round(score));
+  let rec = false;
+  if (passed) {
+    if (stars > progress.stars[i]) progress.stars[i] = stars;
+    if (score > progress.best[i]) { progress.best[i] = score; rec = true; }
+    saveProgress(); confetti();
+  }
+  const last = i === 4;
+  const title = passed ? (last ? '👑 Kerajaan Angka Bebas!' : '🎉 Level Selesai!') : '😢 Belum Berhasil';
+  let html = `<div class="center"><div class="bigstars">${starsHTML(passed ? stars : 0)}</div>
+    <p style="font-size:1.3rem"><b>Skor: ${passed ? score : 0}</b> ${rec ? '🏅 Rekor baru!' : ''}</p>
+    <p>${note || ''}</p>
+    <p class="small muted">Kesalahan: ${G.mistakes} · Petunjuk dipakai: ${G.hints}</p>`;
+  if (passed && last) html += `<p>Raja Komposit telah dikalahkan! Berkat penguasaanmu atas bilangan prima, seluruh Kerajaan Angka kembali damai. 🏰✨</p>`;
+  else if (passed) html += `<p>Wilayah <b>${LEVELS[i + 1].name}</b> sekarang terbuka!</p>`;
+  html += '</div>';
+  const btns = [{ label: '↺ Ulangi', cls: 'ghost', fn: () => startLevel(i) }, { label: '🗺️ Peta', cls: 'blue', fn: () => show('map') }];
+  if (passed && !last) btns.push({ label: 'Level berikut ➜', cls: 'green', fn: () => startLevel(i + 1) });
+  modal(title, html, btns);
+}
+
+/* ================= LEVEL 1: SARINGAN ERATOSTHENES ================= */
+const COLX = { 2: '#ffadad', 3: '#ffd6a5', 5: '#cdb4db', 7: '#a0c4ff' };
+const L1 = {
+  start() {
+    this.crossed = new Map(); this.primes = []; this.mode = 'one'; this.p = null; this.cnt = 0;
+    GB().innerHTML = `<div id="l1">
+      <div class="card"><div id="l1msg" class="msg"></div></div>
+      <div id="l1fb" class="fb"></div>
+      <div class="grid100" id="l1grid">${range(1, 100).map(i => `<button class="cell" data-n="${i}">${i}</button>`).join('')}</div>
+      <div class="legend"><span><i style="background:#fff3a3;border:2px solid #ff9f1c;border-radius:50%"></i>prima</span>
+        <span><i style="background:#ffadad"></i>kelipatan 2</span><span><i style="background:#ffd6a5"></i>kelipatan 3</span>
+        <span><i style="background:#cdb4db"></i>kelipatan 5</span><span><i style="background:#a0c4ff"></i>kelipatan 7</span></div>
+      <div id="l1ctrl" class="ctrl"></div></div>`;
+    this.grid = $('#l1grid');
+    this.grid.addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) this.tap(+b.dataset.n); });
+    this.msg('<b>Langkah 1:</b> Ketuk angka <b>1</b>. Apakah 1 termasuk bilangan prima? 🤔');
+    this.stat();
+  },
+  cell(n) { return this.grid.children[n - 1]; },
+  msg(h) { $('#l1msg').innerHTML = h; },
+  fb(h, type) { const f = $('#l1fb'); f.className = 'fb show ' + (type || 'info'); f.innerHTML = h; },
+  ctrl(h) { $('#l1ctrl').innerHTML = h || ''; },
+  stat() { setStat(`🔢 Prima: ${this.primes.length} · ❌ Salah: ${G.mistakes} · 💡 ${G.hints}`); },
+  next() { for (let i = 2; i <= 100; i++) if (!this.crossed.has(i) && !this.primes.includes(i)) return i; return null; },
+  req() { const r = []; for (let m = 2 * this.p; m <= 100; m += this.p) if (!this.crossed.has(m)) r.push(m); return r; },
+  shake(n) { const c = this.cell(n); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); },
+  flash(n) { const c = this.cell(n); c.classList.add('hl'); setTimeout(() => c.classList.remove('hl'), 2000); },
+  cross(n, p) { this.crossed.set(n, p); const c = this.cell(n); c.classList.add('x'); c.style.setProperty('--cx', COLX[p] || '#ddd'); },
+  tap(n) {
+    if (this.mode === 'final' || this.mode === 'done') { this.fb('Saringan sudah selesai! Tekan tombol hijau di bawah papan.', 'info'); return; }
+    if (this.mode === 'one') {
+      if (n === 1) {
+        this.cell(1).classList.add('one'); this.mode = 'pick';
+        modal('Mengapa 1 bukan prima? 🤔', `<p>Bilangan prima adalah bilangan asli yang tepat memiliki <b>dua faktor berbeda</b>: 1 dan dirinya sendiri.</p>
+          <ul><li><b>2</b> → faktornya 1 dan 2 (dua faktor) ✔ prima</li><li><b>6</b> → faktornya 1, 2, 3, 6 (empat faktor) ✘ komposit</li><li><b>1</b> → faktornya hanya 1 (<b>satu</b> faktor) ✘</li></ul>
+          <p>Jadi <b>1 bukan prima dan juga bukan komposit</b>. Kalau 1 dianggap prima, faktorisasi prima tidak tunggal lagi: 6 = 2 × 3 = 1 × 2 × 3 = 1 × 1 × 2 × 3 …</p>`,
+          [{ label: 'Mengerti! 👍', cls: 'green' }]);
+        this.msg('<b>Langkah 2:</b> Ketuk bilangan <b>terkecil</b> yang belum dicoret. Itulah bilangan prima pertama!');
+        this.fb('Angka 1 disingkirkan (abu-abu) karena 1 bukan prima.', 'info');
+      } else { this.fb('Mulai dari angka <b>1</b> dulu ya! Ketuk kotak angka 1 di pojok kiri atas.', 'info'); this.shake(n); }
+      return;
+    }
+    if (n === 1) { this.fb('1 sudah disingkirkan karena 1 bukan prima.', 'info'); return; }
+    if (this.mode === 'pick') {
+      const c = this.next();
+      if (this.crossed.has(n)) { this.fb(`${n} sudah dicoret sebagai kelipatan ${this.crossed.get(n)} (${n} = ${this.crossed.get(n)} × ${n / this.crossed.get(n)}), jadi bukan prima.`, 'info'); return; }
+      if (this.primes.includes(n)) { this.fb(`${n} sudah dilingkari sebagai bilangan prima.`, 'info'); return; }
+      if (n !== c) { this.fb(`Hmm, ${n} memang belum dicoret, tetapi pilih dulu bilangan <b>terkecil</b> yang belum dicoret dan belum dilingkari. Cari dari angka kecil ke besar!`, 'bad'); this.shake(n); return; }
+      this.primes.push(n); this.cell(n).classList.add('prime'); this.p = n; this.cnt = 0; this.mode = 'cross';
+      this.msg(`<b>${n} prima!</b> ${n === 2 ? '2 hanya habis dibagi 1 dan 2.' : `${n} tidak dicoret oleh prima sebelumnya, jadi ${n} tidak punya faktor selain 1 dan ${n}.`}<br>
+        Sekarang ketuk & coret semua <b>kelipatan ${n}</b>: ${2 * n}, ${3 * n}, ${4 * n}, … (tambah ${n} terus).`);
+      this.fb(`Prima sekarang: <b>${n}</b>. Kelipatan yang harus dicoret: <b>${this.req().length}</b>.`, 'good');
+      this.stat(); return;
+    }
+    if (this.mode === 'cross') {
+      const p = this.p;
+      if (this.primes.includes(n)) { G.mistakes++; this.stat(); this.shake(n); this.fb(`✘ ${n} adalah bilangan prima — jangan dicoret! Kita hanya mencoret kelipatan ${p} <b>selain ${p} sendiri</b>.`, 'bad'); return; }
+      if (this.crossed.has(n)) { this.fb(`${n} sudah dicoret sebelumnya sebagai kelipatan ${this.crossed.get(n)}.`, 'info'); return; }
+      if (n % p === 0) {
+        this.cross(n, p); this.cnt++; const r = this.req();
+        if (r.length === 0) { this.doneP(); return; }
+        this.fb(`✔ ${n} = ${p} × ${n / p} → kelipatan ${p}, dicoret! Sisa: <b>${r.length}</b>.`, 'good');
+        if (this.cnt >= 4 && !$('#l1auto')) {
+          this.ctrl(`<button class="btn blue" id="l1auto">⚡ Coret otomatis sisa kelipatan ${p}</button>`);
+          $('#l1auto').onclick = () => { this.req().forEach(m => this.cross(m, this.p)); this.doneP(); };
+        }
+        return;
+      }
+      G.mistakes++; this.stat(); this.shake(n);
+      this.fb(`✘ ${n} bukan kelipatan ${p}: ${n} : ${p} = ${Math.floor(n / p)} sisa ${n % p}. Kelipatan ${p} selalu habis dibagi ${p}.`, 'bad');
+    }
+  },
+  doneP() {
+    const p = this.p; this.ctrl(''); this.mode = 'pick'; this.stat();
+    const extra = p > 2 ? ` Perhatikan: kelipatan ${p} pertama yang perlu dicoret adalah <b>${p} × ${p} = ${p * p}</b>. Kelipatan yang lebih kecil sudah dicoret oleh prima sebelumnya!` : '';
+    const c = this.next();
+    if (c === null || c * c > 100) { this.final(c, extra); return; }
+    this.msg(`Semua kelipatan ${p} sudah dicoret! 🎉${extra}<br><b>Berikutnya:</b> ketuk bilangan terkecil yang belum dicoret.`);
+    this.fb(`Kelipatan ${p} selesai dicoret.`, 'good');
+  },
+  final(c, extra) {
+    this.mode = 'final';
+    this.msg(`Semua kelipatan ${this.p} sudah dicoret! 🎉${extra}<br><br>Bilangan terkecil berikutnya adalah <b>${c}</b>. Tetapi ${c}² = ${c * c} &gt; 100! Artinya penyaringan <b>sudah selesai</b> 🎯`);
+    this.fb('Semua bilangan yang tersisa pasti prima. Lingkari semuanya!', 'good');
+    this.ctrl('<button class="btn green big" id="l1fin">✨ Lingkari semua bilangan yang tersisa</button>');
+    $('#l1fin').onclick = () => this.reveal();
+  },
+  reveal() {
+    this.mode = 'done'; let k = 0;
+    for (let i = 2; i <= 100; i++) if (!this.crossed.has(i) && !this.primes.includes(i)) { this.primes.push(i); const el = this.cell(i); setTimeout(() => el.classList.add('prime'), 60 * (k++)); }
+    this.primes.sort((a, b) => a - b); this.stat();
+    this.ctrl(`<div class="card" style="text-align:left"><h3>🏆 Ada ${this.primes.length} bilangan prima dari 1 sampai 100:</h3>
+      <div class="plist">${this.primes.map(p => `<span class="pchip">${p}</span>`).join('')}</div>
+      <h4>Mengapa cukup menyaring sampai √100 = 10?</h4>
+      <p>Misalkan n ≤ 100 adalah bilangan komposit, maka n = a × b dengan 1 &lt; a ≤ b. Karena a × a ≤ a × b = n ≤ 100, maka <b>a ≤ 10</b>.</p>
+      <p>Jadi setiap bilangan komposit sampai 100 pasti punya faktor prima ≤ 10, yaitu <b>2, 3, 5, atau 7</b> — dan semuanya sudah dicoret! Untuk prima 11, kelipatan pertama yang belum tercoret adalah 11 × 11 = 121, sudah lebih dari 100.</p>
+      <div class="center"><button class="btn green big" id="l1end">Selesaikan Level ➜</button></div></div>`);
+    $('#l1end').onclick = () => {
+      const eff = G.mistakes + G.hints * 0.5; const stars = eff <= 2 ? 3 : eff <= 6 ? 2 : 1;
+      finishLevel(0, true, stars, Math.max(20, 100 - 5 * G.mistakes - 3 * G.hints), 'Kamu berhasil menyaring Hutan Eratosthenes! 🌳');
+    };
+  },
+  hint() {
+    if (this.mode === 'one') { this.flash(1); return '<p>Ketuk angka <b>1</b> di pojok kiri atas papan. Pikirkan: berapa banyak faktor yang dimiliki 1?</p>'; }
+    if (this.mode === 'pick') { const c = this.next(); this.flash(c); return `<p>Bilangan terkecil yang belum dicoret adalah <b>${c}</b> (sedang berkedip). Bilangan ini tidak habis dibagi oleh prima mana pun yang lebih kecil, jadi ${c} prima.</p>`; }
+    if (this.mode === 'cross') { const p = this.p, r = this.req(); this.flash(r[0]); return `<p>Kelipatan ${p} didapat dengan menambah ${p} terus: ${p}, ${2 * p}, ${3 * p}, ${4 * p}, …</p><p>Salah satu yang belum dicoret: <b>${r[0]}</b> = ${p} × ${r[0] / p} (sedang berkedip).</p>`; }
+    return null;
+  }
+};
+
+/* ================= LEVEL 2: UJI PRIMA ================= */
+function genL2() {
+  const primes = range(10, 200).filter(isPrime), comps = range(10, 200).filter(n => !isPrime(n));
+  const set = new Set(shuffle(primes.slice()).slice(0, rand(4, 6)));
+  while (set.size < 10) set.add(Math.random() < 0.5 ? pick(TRICKY) : pick(comps));
+  return shuffle([...set]);
+}
+const L2 = {
+  T: 15,
+  start() {
+    this.qs = genL2(); this.i = 0; this.ok = 0; this.bonus = 0;
+    GB().innerHTML = '<div id="l2"></div>'; this.w = $('#l2');
+    this.w.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]'); if (b) { this.answer(b.dataset.a === '1'); return; }
+      if (e.target.closest('[data-next]')) this.nextQ();
+    });
+    this.ask();
+  },
+  stat() { setStat(`Soal ${this.i + 1}/10 · ✔ Benar: ${this.ok} · 💡 ${G.hints}`); },
+  ask() {
+    clearTimers(); this.n = this.qs[this.i]; this.done = false; this.t = this.T; this.stat();
+    this.w.innerHTML = `<div class="card center"><p class="muted">🛡️ Penjaga gerbang bertanya:</p><div class="bignum" style="animation:pop .4s">${this.n}</div>
+      <p style="font-size:1.15rem">Apakah bilangan ini <b>prima</b>?</p>
+      <div class="timer"><div class="tbar" id="l2bar"></div></div>
+      <div class="ans2"><button class="btn green big" data-a="1">✔ Prima</button><button class="btn red big" data-a="0">✘ Bukan Prima</button></div></div><div id="l2fb"></div>`;
+    const bar = $('#l2bar');
+    timers.push(setInterval(() => {
+      if (G.paused || this.done) return; this.t -= 0.1;
+      bar.style.width = Math.max(0, this.t / this.T * 100) + '%'; if (this.t <= 5) bar.classList.add('low');
+      if (this.t <= 0) this.answer(null);
+    }, 100));
+  },
+  answer(choice) {
+    if (this.done) return; this.done = true; clearTimers();
+    const n = this.n, pr = isPrime(n), ok = choice === pr;
+    $$('[data-a]', this.w).forEach(b => b.disabled = true);
+    let h;
+    if (ok) { this.ok++; this.bonus += Math.ceil(this.t); h = `<div class="fb show good"><b>Benar! 🎉</b> ${shortReason(n)}</div>`; }
+    else { G.mistakes++; h = `<div class="fb show bad"><b>${choice === null ? '⏰ Waktu habis!' : 'Belum tepat.'}</b> ${n} ${pr ? '<b>adalah</b>' : '<b>bukan</b>'} bilangan prima. Mari cek dengan <b>uji pembagian</b>:${trialHTML(n)}</div>`; }
+    h += `<div class="center"><button class="btn big" data-next="1">${this.i < 9 ? 'Soal berikutnya ➜' : 'Lihat hasil ➜'}</button></div>`;
+    $('#l2fb').innerHTML = h; this.stat();
+  },
+  nextQ() { this.i++; if (this.i < 10) this.ask(); else this.finish(); },
+  finish() {
+    const c = this.ok, stars = c >= 9 ? 3 : c >= 7 ? 2 : c >= 6 ? 1 : 0;
+    finishLevel(1, stars > 0, stars, c * 10 + this.bonus - G.hints * 3, `Benar ${c} dari 10. ${stars ? 'Gerbang Primalitas terbuka! 🚪' : 'Butuh minimal 6 benar untuk lulus. Baca lagi langkah uji pembagian, lalu coba lagi!'}`);
+  },
+  hint() {
+    if (this.done) return null; const n = this.n, t = trialDivision(n);
+    return `<p>${sqrtText(n)}, jadi cukup coba bagi ${n} dengan prima: <b>${t.ps.join(', ')}</b>.</p>
+      <p>Trik cepat:</p><ul><li>Habis dibagi 2 → bilangan genap (${n} ${n % 2 ? 'ganjil' : 'genap'}).</li>
+      <li>Habis dibagi 3 → jumlah angkanya habis dibagi 3 (${String(n).split('').join(' + ')} = ${digitSum(n)}).</li>
+      <li>Habis dibagi 5 → berakhiran 0 atau 5.</li><li>Untuk 7, 11, 13: coba bagi langsung.</li></ul>`;
+  }
+};
+
+/* ================= LEVEL 3: POHON FAKTOR ================= */
+function treeHTML(node, sel, interactive) {
+  const cls = isPrime(node.v) ? 'leaf' : (node.kids ? 'inner' : 'todo');
+  const tag = interactive ? `<button class="tnode ${cls} ${node === sel ? 'sel' : ''}" data-id="${node.id}">${node.v}</button>` : `<span class="tnode ${cls}">${node.v}</span>`;
+  return `<li>${tag}${node.kids ? `<ul>${treeHTML(node.kids[0], sel, interactive)}${treeHTML(node.kids[1], sel, interactive)}</ul>` : ''}</li>`;
+}
+function treeNodes(node, out = []) { out.push(node); if (node.kids) node.kids.forEach(k => treeNodes(k, out)); return out; }
+function treeLeaves(node) { return treeNodes(node).filter(x => !x.kids).map(x => x.v).sort((a, b) => a - b); }
+function randomTree(n, avoid) {
+  const node = { v: n, id: uid(), kids: null }; if (isPrime(n)) return node;
+  const divs = []; for (let a = 2; a * a <= n; a++) if (n % a === 0) divs.push(a);
+  let ch = divs; if (avoid) { const f = divs.filter(a => a !== avoid); if (f.length) ch = f; }
+  const a = pick(ch); node.kids = Math.random() < .5 ? [randomTree(a), randomTree(n / a)] : [randomTree(n / a), randomTree(a)]; return node;
+}
+const L3 = {
+  start() {
+    this.nums = shuffle(POOL3.slice()).slice(0, 3).sort((a, b) => a - b); this.r = 0;
+    GB().innerHTML = '<div id="l3"></div>'; this.w = $('#l3');
+    this.w.addEventListener('click', e => this.click(e));
+    this.w.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'l3in') this.split(); });
+    this.round();
+  },
+  stat() { setStat(`Pohon ${this.r + 1}/3 · ❌ Salah: ${G.mistakes} · 💡 ${G.hints}`); },
+  round() { const n = this.nums[this.r]; this.root = { v: n, id: uid(), kids: null }; this.sel = this.root; this.stage = 'split'; this.fbHtml = ''; this.render(); },
+  todo() { return treeNodes(this.root).find(x => !x.kids && !isPrime(x.v)); },
+  render() {
+    this.stat(); const n = this.root.v;
+    let h = `<div class="card center"><div style="font-size:1.2rem">Pohon ${this.r + 1} dari 3: pecah <b>${n}</b> sampai semua daun prima!</div>
+      <p class="small muted">🟧 kotak = komposit (ketuk untuk memecah) · 🟢 lingkaran = prima (daun)</p></div>
+      <div class="card tree-wrap"><div class="tree"><ul>${treeHTML(this.root, this.stage === 'split' ? this.sel : null, true)}</ul></div></div>`;
+    if (this.stage === 'split' && this.sel) {
+      const v = this.sel.v;
+      h += `<div class="card"><div class="split"><span>${v} =</span><input id="l3in" type="number" inputmode="numeric" min="2" placeholder="?"><span>× ?</span>
+        <button class="btn green" data-act="split">✂ Pecah!</button></div>
+        <div class="quick">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map(k => `<button class="qbtn" data-q="${k}">${k}</button>`).join('')}</div>
+        <p class="small muted center">Ketik atau pilih satu faktor dari ${v}. Faktor pasangannya akan dihitung otomatis.</p></div>`;
+    }
+    h += `<div id="l3fb">${this.fbHtml}</div><div id="l3extra"></div>`;
+    this.w.innerHTML = h;
+    if (this.stage === 'mc') this.renderMC();
+    if (this.stage === 'tda') this.renderTDA();
+  },
+  fb(h, type) { this.fbHtml = `<div class="fb show ${type}">${h}</div>`; const el = $('#l3fb'); if (el) el.innerHTML = this.fbHtml; },
+  click(e) {
+    const nd = e.target.closest('.tnode[data-id]');
+    if (nd && this.stage === 'split') {
+      const node = treeNodes(this.root).find(x => x.id === nd.dataset.id);
+      if (isPrime(node.v)) { this.fb(`🟢 <b>${node.v}</b> adalah bilangan prima — tidak bisa dipecah lagi. Inilah <b>daun</b> pohon!`, 'info'); return; }
+      if (node.kids) { this.fb(`${node.v} sudah dipecah menjadi ${node.kids[0].v} × ${node.kids[1].v}.`, 'info'); return; }
+      this.sel = node; this.fbHtml = ''; this.render(); return;
+    }
+    const q = e.target.closest('[data-q]'); if (q) { const inp = $('#l3in'); inp.value = q.dataset.q; this.split(); return; }
+    const act = e.target.closest('[data-act]'); if (!act) return;
+    const a = act.dataset.act;
+    if (a === 'split') this.split();
+    else if (a === 'mc') this.answerMC(+act.dataset.i);
+    else if (a === 'next') { this.r++; if (this.r < 3) this.round(); else this.finish(); }
+  },
+  split() {
+    const inp = $('#l3in'); if (!inp) return; const v = this.sel.v; const a = parseInt(inp.value, 10);
+    if (isNaN(a)) { this.fb('Masukkan sebuah bilangan dulu, ya.', 'info'); return; }
+    if (a === 1 || a === v) { this.fb(`${v} = 1 × ${v} tidak memecah apa-apa. Pilih faktor selain 1 dan ${v}.`, 'info'); return; }
+    if (a < 1 || a > v) { G.mistakes++; this.fb(`✘ ${a} tidak mungkin menjadi faktor ${v} karena ${a < 1 ? 'faktor harus bilangan asli' : `${a} lebih besar dari ${v}`}.`, 'bad'); this.stat(); return; }
+    if (v % a !== 0) { G.mistakes++; this.stat(); this.fb(`✘ ${v} : ${a} = ${Math.floor(v / a)} sisa ${v % a}. Karena ada sisa, <b>${a} bukan faktor ${v}</b>. Coba bilangan lain!`, 'bad'); inp.value = ''; inp.classList.add('shake'); return; }
+    const b = v / a; this.sel.kids = [{ v: a, id: uid(), kids: null }, { v: b, id: uid(), kids: null }];
+    const notes = [a, b].filter(isPrime);
+    const msg = `✔ ${v} = ${a} × ${b}. ${notes.length ? `${[...new Set(notes)].join(' dan ')} prima → menjadi daun 🟢.` : ''}`;
+    const t = this.todo();
+    if (t) { this.sel = t; this.fbHtml = `<div class="fb show good">${msg} Lanjut pecah <b>${t.v}</b>.</div>`; this.render(); }
+    else {
+      this.stage = 'mc'; this.sel = null;
+      const n = this.root.v, c = formatFact(factorize(n));
+      this.mc = { correct: c, opts: shuffle([c, ...factDistractors(n, 3)]), done: false };
+      this.fbHtml = `<div class="fb show good">${msg}<br><b>Semua daun sudah prima! 🎉</b> Daun: ${treeLeaves(this.root).join(', ')}.</div>`;
+      this.render();
+    }
+  },
+  renderMC() {
+    const n = this.root.v;
+    $('#l3extra').innerHTML = `<div class="card"><p style="font-size:1.1rem">Tuliskan faktorisasi prima <b>${n}</b> dalam bentuk pangkat:</p>
+      <div class="opts">${this.mc.opts.map((o, i) => `<button class="btn" data-act="mc" data-i="${i}">${n} = ${o}</button>`).join('')}</div><div id="l3mcfb"></div></div>`;
+  },
+  answerMC(i) {
+    if (this.mc.done) return; this.mc.done = true;
+    const n = this.root.v, leaves = treeLeaves(this.root), m = factorize(n), chosen = this.mc.opts[i];
+    const counts = keysSorted(m).map(p => `${p} muncul ${m[p]} kali → ${m[p] > 1 ? pe(p, m[p]) : p}`).join('<br>');
+    $$('[data-act="mc"]', this.w).forEach((b, k) => { b.disabled = true; if (this.mc.opts[k] === this.mc.correct) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    let h;
+    if (chosen === this.mc.correct) h = `<div class="fb show good"><b>Tepat! 🎉</b><br>Daun: ${leaves.join(', ')}<br>${counts}<br>Jadi <b>${n} = ${this.mc.correct}</b>.</div>`;
+    else {
+      G.mistakes++; this.stat();
+      h = `<div class="fb show bad"><b>Belum tepat.</b> Hitung berapa kali setiap prima muncul di daun:<br>${counts}<br>Jadi <b>${n} = ${this.mc.correct}</b>.
+        ${/\b(4|6|8|9|10|12|15|25|27)\b/.test(chosen) ? '<br>Ingat: pada faktorisasi prima, <b>semua faktor harus prima</b> (bukan 4, 9, 25, …).' : ''}</div>`;
+    }
+    $('#l3mcfb').innerHTML = h + '<div class="center"><button class="btn purple" data-act="tda">🔍 Lihat keajaiban pohon lain</button></div>';
+    $('[data-act="tda"]', this.w).onclick = () => { this.stage = 'tda'; const first = Math.min(this.root.kids[0].v, this.root.kids[1].v); this.alt = randomTree(n, first); this.fbHtml = ''; this.render(); };
+  },
+  renderTDA() {
+    const n = this.root.v, f = formatFact(factorize(n)), alt = this.alt;
+    $('#l3extra').innerHTML = `<div class="card"><h3>🔍 Teorema Dasar Aritmetika</h3>
+      <p>Pohonmu dimulai dari ${n} = ${this.root.kids[0].v} × ${this.root.kids[1].v}. Pohon lain dimulai dari ${n} = ${alt.kids[0].v} × ${alt.kids[1].v}:</p>
+      <div class="tda-grid"><div><b>🌳 Pohonmu</b><div class="tree mini"><ul>${treeHTML(this.root, null, false)}</ul></div><p class="small">Daun: ${treeLeaves(this.root).join(', ')}</p></div>
+      <div><b>🌲 Pohon lain</b><div class="tree mini"><ul>${treeHTML(alt, null, false)}</ul></div><p class="small">Daun: ${treeLeaves(alt).join(', ')}</p></div></div>
+      <p class="concl good">Bentuk pohonnya berbeda, tetapi daunnya SAMA: ${n} = ${f}</p>
+      <p>Inilah <b>Teorema Dasar Aritmetika</b>: setiap bilangan bulat lebih dari 1 dapat ditulis sebagai hasil kali bilangan prima dengan cara yang <b>tunggal</b> (urutan diabaikan). Bagaimanapun kamu memecahnya, hasilnya selalu sama!</p>
+      <div class="center"><button class="btn green big" data-act="next">${this.r < 2 ? 'Pohon berikutnya ➜' : 'Selesaikan Level ➜'}</button></div></div>`;
+  },
+  finish() {
+    const eff = G.mistakes + G.hints * 0.5, stars = eff <= 1 ? 3 : eff <= 4 ? 2 : 1;
+    finishLevel(2, true, stars, Math.max(20, 120 - 8 * G.mistakes - 4 * G.hints), 'Kamu telah mendaki Menara Faktor! 🗼');
+  },
+  hint() {
+    if (this.stage === 'split' && this.sel) {
+      const v = this.sel.v, s = spf(v);
+      return `<p>Coba bagi ${v} dengan bilangan prima kecil. ${v} habis dibagi <b>${s}</b>: ${v} = ${s} × ${v / s}.</p>
+        <p class="small">Ciri: genap → habis dibagi 2; jumlah angka habis dibagi 3 → habis dibagi 3; berakhiran 0/5 → habis dibagi 5.</p>`;
+    }
+    if (this.stage === 'mc' && !this.mc.done) return `<p>Kumpulkan semua daun: <b>${treeLeaves(this.root).join(', ')}</b>. Hitung berapa kali setiap bilangan prima muncul — itulah pangkatnya. Contoh: 2, 2, 2 → 2³.</p>`;
+    return null;
+  }
+};
+
+/* ================= LEVEL 4: FPB & KPK ================= */
+const L4 = {
+  start() {
+    this.r = 0; this.pairs = [];
+    while (this.pairs.length < 3) { const p = genPair(); if (!this.pairs.some(q => q[0] === p[0] && q[1] === p[1])) this.pairs.push(p); }
+    GB().innerHTML = '<div id="l4"></div>'; this.w = $('#l4'); this.bind(); this.round();
+  },
+  stat() { setStat(`Ronde ${this.r + 1}/3 · ❌ Salah: ${G.mistakes} · 💡 ${G.hints}`); },
+  round() {
+    const [a, b] = this.pairs[this.r]; this.a = a; this.b = b;
+    Object.assign(this, fpbKpkParts(a, b));
+    this.chips = []; let id = 0;
+    [this.fa, this.fb].forEach((m, src) => keysSorted(m).forEach(p => this.chips.push({ id: 'c' + (id++), p, e: m[p], src, zone: 'pool' })));
+    this.sel = null; this.solved = false; this.stat();
+    this.w.innerHTML = `<div class="card center"><div class="muted">Ronde ${this.r + 1}/3 · Sambungkan jembatan!</div>
+      <div class="pairnums"><div class="fx src0">${a} = ${formatFact(this.fa)}</div><div class="fx src1">${b} = ${formatFact(this.fb)}</div></div>
+      <p class="small">Seret setiap faktor ke kotak <b>FPB</b> atau <b>KPK</b> (atau ketuk faktor, lalu ketuk kotaknya). Faktor yang tidak dipakai biarkan di tempatnya.</p></div>
+      <div class="card"><div class="dropzone poolrow" data-zone="pool"><span class="plab src0">Dari ${a}:</span><span class="cz" id="pz0"></span></div>
+      <div class="dropzone poolrow" data-zone="pool"><span class="plab src1">Dari ${b}:</span><span class="cz" id="pz1"></span></div></div>
+      <div class="boxes"><div class="dropzone box fpb" data-zone="fpb"><div class="boxlab">🟦 FPB</div><div class="boxrule">faktor yang SAMA, pangkat TERKECIL</div><div class="cz" id="zfpb"></div></div>
+      <div class="dropzone box kpk" data-zone="kpk"><div class="boxlab">🟧 KPK</div><div class="boxrule">SEMUA faktor, pangkat TERBESAR</div><div class="cz" id="zkpk"></div></div></div>
+      <div class="ctrl" id="l4ctrl"><button class="btn green big" data-act="check">✔ Periksa</button><button class="btn ghost" data-act="reset">↺ Ulang</button></div>
+      <div id="l4fb"></div>`;
+    this.renderChips();
+  },
+  renderChips() {
+    const html = c => `<span class="chip src${c.src} ${this.sel === c.id ? 'sel' : ''}" data-id="${c.id}">${pe(c.p, c.e)}</span>`;
+    $('#pz0').innerHTML = this.chips.filter(c => c.zone === 'pool' && c.src === 0).map(html).join('');
+    $('#pz1').innerHTML = this.chips.filter(c => c.zone === 'pool' && c.src === 1).map(html).join('');
+    $('#zfpb').innerHTML = this.chips.filter(c => c.zone === 'fpb').map(html).join('');
+    $('#zkpk').innerHTML = this.chips.filter(c => c.zone === 'kpk').map(html).join('');
+  },
+  move(id, zone) { if (this.solved) return; const c = this.chips.find(x => x.id === id); if (c) c.zone = zone; this.sel = null; this.renderChips(); },
+  bind() {
+    const w = this.w;
+    w.addEventListener('pointerdown', e => {
+      const chip = e.target.closest('.chip[data-id]'); if (!chip || this.solved) return;
+      e.preventDefault();
+      const st = { x: e.clientX, y: e.clientY, drag: false, ghost: null, over: null };
+      const move = ev => {
+        if (!st.drag && Math.hypot(ev.clientX - st.x, ev.clientY - st.y) > 8) {
+          st.drag = true; st.ghost = chip.cloneNode(true); st.ghost.classList.add('ghost'); st.ghost.classList.remove('sel');
+          document.body.appendChild(st.ghost); chip.classList.add('dragging');
+        }
+        if (st.drag) {
+          st.ghost.style.left = ev.clientX + 'px'; st.ghost.style.top = ev.clientY + 'px';
+          const el = document.elementFromPoint(ev.clientX, ev.clientY), z = el && el.closest('#l4 .dropzone');
+          if (st.over && st.over !== z) st.over.classList.remove('over');
+          if (z) z.classList.add('over'); st.over = z;
+        }
+      };
+      const up = ev => {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (st.over) st.over.classList.remove('over');
+        if (st.drag) {
+          st.ghost.remove(); chip.classList.remove('dragging');
+          const el = document.elementFromPoint(ev.clientX, ev.clientY), z = el && el.closest('#l4 .dropzone');
+          if (z) this.move(chip.dataset.id, z.dataset.zone); else this.renderChips();
+        } else {
+          // ketuk = pilih; ubah kelas saja (tanpa render ulang) agar event klik tetap pada elemen yang sama
+          this.sel = this.sel === chip.dataset.id ? null : chip.dataset.id;
+          $$('.chip[data-id]', this.w).forEach(c => c.classList.toggle('sel', c.dataset.id === this.sel));
+        }
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+    w.addEventListener('click', e => {
+      const act = e.target.closest('[data-act]');
+      if (act) { const a = act.dataset.act; if (a === 'check') this.check(); else if (a === 'reset') { this.chips.forEach(c => c.zone = 'pool'); this.sel = null; this.renderChips(); $('#l4fb').innerHTML = ''; } else if (a === 'next') { this.r++; if (this.r < 3) this.round(); else this.finish(); } return; }
+      const z = e.target.closest('.dropzone');
+      if (z && !e.target.closest('.chip') && this.sel) this.move(this.sel, z.dataset.zone);
+    });
+  },
+  check() {
+    if (this.solved) return;
+    const { a, b, fa, fb, mn, mx } = this; const inF = this.chips.filter(c => c.zone === 'fpb'), inK = this.chips.filter(c => c.zone === 'kpk');
+    const msgs = [];
+    const all = keysSorted(mx);
+    all.forEach(p => {
+      const f = inF.filter(c => c.p === p), k = inK.filter(c => c.p === p);
+      if (mn[p]) {
+        if (f.length > 1) msgs.push(`FPB: faktor ${p} cukup diambil <b>satu kali</b>.`);
+        else if (f.length === 0) msgs.push(`FPB: ${p} dimiliki <b>kedua</b> bilangan (${a} punya ${pe(p, fa[p]) + (fa[p] === 1 ? '¹' : '')}, ${b} punya ${pe(p, fb[p]) + (fb[p] === 1 ? '¹' : '')}), jadi harus masuk FPB.`);
+        else if (f[0].e !== mn[p]) msgs.push(`FPB: untuk faktor ${p}, pilih pangkat <b>terkecil</b> (${pe(p, mn[p])}${mn[p] === 1 ? '¹' : ''}), bukan ${pe(p, f[0].e)}.`);
+      } else if (f.length) msgs.push(`FPB: ${p} hanya ada di ${fa[p] ? a : b}, bukan faktor bersama — jadi <b>tidak</b> masuk FPB.`);
+      if (k.length > 1) msgs.push(`KPK: faktor ${p} cukup diambil <b>satu kali</b> (yang pangkatnya terbesar).`);
+      else if (k.length === 0) msgs.push(`KPK: masih kurang faktor <b>${p}</b>. KPK memakai <b>semua</b> faktor prima.`);
+      else if (k[0].e !== mx[p]) msgs.push(`KPK: untuk faktor ${p}, pilih pangkat <b>terbesar</b> (${pe(p, mx[p])}), bukan ${pe(p, k[0].e)}${k[0].e === 1 ? '¹' : ''}.`);
+    });
+    if (msgs.length) {
+      G.mistakes++; this.stat();
+      $('#l4fb').innerHTML = `<div class="fb show bad"><b>Jembatan belum kokoh!</b><ul>${msgs.map(m => `<li>${m}</li>`).join('')}</ul><p class="small">Perbaiki lalu tekan Periksa lagi.</p></div>`;
+      return;
+    }
+    this.solved = true; const g = gcd(a, b), l = lcm(a, b);
+    $('#l4ctrl').innerHTML = '';
+    $('#l4fb').innerHTML = `<div class="fb show good"><b>Jembatan tersambung! 🌉</b>
+      <p>FPB(${a}, ${b}) = ${formatFact(mn)} = <b>${g}</b><br>KPK(${a}, ${b}) = ${formatFact(mx)} = <b>${l}</b></p>
+      <p class="small">✨ Cek ajaib: FPB × KPK = ${g} × ${l} = ${fmtNum(g * l)} dan ${a} × ${b} = ${fmtNum(a * b)}. Sama! ✔</p></div>
+      <div class="center"><button class="btn green big" data-act="next">${this.r < 2 ? 'Ronde berikutnya ➜' : 'Selesaikan Level ➜'}</button></div>`;
+  },
+  finish() {
+    const eff = G.mistakes + G.hints * 0.5, stars = eff <= 1 ? 3 : eff <= 3 ? 2 : 1;
+    finishLevel(3, true, stars, Math.max(20, 120 - 10 * G.mistakes - 4 * G.hints), 'Jembatan FPB & KPK berdiri kokoh! 🌉');
+  },
+  hint() {
+    if (this.solved) return null;
+    const { a, b, fa, fb, mn, mx } = this;
+    for (const p of keysSorted(mx)) {
+      const f = this.chips.filter(c => c.zone === 'fpb' && c.p === p), k = this.chips.filter(c => c.zone === 'kpk' && c.p === p);
+      const fOk = mn[p] ? (f.length === 1 && f[0].e === mn[p]) : f.length === 0;
+      const kOk = k.length === 1 && k[0].e === mx[p];
+      if (!fOk || !kOk) {
+        if (mn[p]) return `<p>Faktor <b>${p}</b> ada di kedua bilangan: ${a} punya ${pe(p, fa[p])}${fa[p] === 1 ? '¹' : ''}, ${b} punya ${pe(p, fb[p])}${fb[p] === 1 ? '¹' : ''}.</p><p>FPB ambil pangkat <b>terkecil</b> → <b>${pe(p, mn[p])}</b><br>KPK ambil pangkat <b>terbesar</b> → <b>${pe(p, mx[p])}</b></p>${fa[p] === fb[p] ? '<p class="small">Pangkatnya sama, jadi satu kartu ke FPB dan satu kartu ke KPK.</p>' : ''}`;
+        return `<p>Faktor <b>${p}</b> hanya ada di ${fa[p] ? a : b} (${pe(p, mx[p])}). Karena bukan faktor bersama, ${p} <b>tidak</b> masuk FPB, tetapi <b>masuk KPK</b> → ${pe(p, mx[p])}.</p>`;
+      }
+    }
+    return '<p>Semua kartu sudah di tempat yang benar! Tekan <b>Periksa</b>.</p>';
+  }
+};
+
+/* ================= LEVEL 5: BOSS ================= */
+const GEN = {
+  prima() {
+    const n = Math.random() < .5 ? pick(PR_20_200) : pick(ODDCOMP);
+    return { cat: 'Uji Prima', q: `Apakah <b>${n}</b> bilangan prima?`, opts: ['✔ Prima', '✘ Bukan prima'], ans: isPrime(n) ? 0 : 1, exp: trialHTML(n),
+      hint: `${sqrtText(n)}. Coba bagi ${n} dengan prima ${listAtau(primesUpTo(Math.floor(Math.sqrt(n))))}.` };
+  },
+  manaPrima() {
+    const p = pick(PR_20_200), cs = shuffle(ODDCOMP.slice()).slice(0, 3), opts = shuffle([p, ...cs]);
+    return { cat: 'Uji Prima', q: 'Manakah yang merupakan <b>bilangan prima</b>?', opts: opts.map(String), ans: opts.indexOf(p),
+      exp: `<p><b>${p}</b> prima: tidak habis dibagi ${listAtau(primesUpTo(Math.floor(Math.sqrt(p))))}.</p><ul>${cs.map(c => `<li>${c} = ${spf(c)} × ${c / spf(c)} → bukan prima</li>`).join('')}</ul>`,
+      hint: 'Semua pilihan ganjil dan tidak berakhiran 5. Coba bagi masing-masing dengan 3 (pakai jumlah angka), 7, 11, dan 13.' };
+  },
+  saring() {
+    const comp = range(10, 100).filter(n => !isPrime(n)); const X = Math.random() < .75 ? pick(comp.filter(n => n % 2)) : pick(comp);
+    const s = spf(X), opts = [2, 3, 5, 7], smaller = [2, 3, 5].filter(q => q < s);
+    return { cat: 'Saringan', q: `Pada Saringan Eratosthenes 1–100, angka <b>${X}</b> pertama kali dicoret ketika kita mencoret kelipatan …`, opts: opts.map(String), ans: opts.indexOf(s),
+      exp: `<p>${X} = ${s} × ${X / s}. Faktor prima <b>terkecil</b> dari ${X} adalah ${s}${smaller.length ? ` (${X} tidak habis dibagi ${listAtau(smaller)})` : ''}, sehingga ${X} tercoret pertama kali saat mencoret kelipatan <b>${s}</b>.</p>`,
+      hint: `Cari bilangan prima terkecil yang habis membagi ${X}: coba 2, lalu 3, lalu 5, lalu 7.` };
+  },
+  akar() {
+    const n = rand(30, 200), lim = Math.floor(Math.sqrt(n)), ps = primesUpTo(lim), ans = ps[ps.length - 1];
+    const others = [2, 3, 5, 7, 11, 13, 17, 19].filter(p => p !== ans).sort((x, y) => Math.abs(x - ans) - Math.abs(y - ans)).slice(0, 3);
+    const opts = shuffle([ans, ...others]);
+    return { cat: 'Uji Prima', q: `Untuk menguji apakah <b>${n}</b> prima, kita cukup mencoba membagi dengan bilangan prima sampai (paling besar) …`, opts: opts.map(String), ans: opts.indexOf(ans),
+      exp: `<p>${sqrtText(n)}. Jika ${n} komposit, maka ${n} = a × b dengan a ≤ b, sehingga a × a ≤ ${n}, artinya a ≤ √${n}. Jadi cukup cek prima ≤ ${lim}: ${ps.join(', ')}. Prima terbesarnya <b>${ans}</b>.</p>`,
+      hint: `Hitung √${n}. Bilangan kuadrat terdekat: ${lim}² = ${lim * lim} dan ${lim + 1}² = ${(lim + 1) * (lim + 1)}.` };
+  },
+  faktor() {
+    const n = pick(POOL3), c = formatFact(factorize(n)), opts = shuffle([c, ...factDistractors(n, 3)]);
+    return { cat: 'Pohon Faktor', q: `Faktorisasi prima dari <b>${n}</b> adalah …`, opts, ans: opts.indexOf(c),
+      exp: `<p>Bagi terus dengan bilangan prima:</p><p class="mono">${ladder(n)}</p><p>Jadi <b>${n} = ${c}</b>.</p>`,
+      hint: `Bagi ${n} dengan 2 sebanyak mungkin, lalu dengan 3, lalu 5, dst. Ingat: semua faktor harus prima!` };
+  },
+  fpb() {
+    const [a, b] = genPair(), g = gcd(a, b), l = lcm(a, b);
+    const opts = numOpts(g, [g * 2, l, g % 2 === 0 && g > 2 ? g / 2 : g + 2, g * 3, b - a]);
+    return { cat: 'FPB', q: `FPB dari <b>${a}</b> dan <b>${b}</b> adalah …`, opts: opts.map(String), ans: opts.indexOf(g), exp: fpbKpkExplain(a, b),
+      hint: `Tulis faktorisasi prima ${a} dan ${b}, lalu ambil faktor yang SAMA dengan pangkat TERKECIL.` };
+  },
+  kpk() {
+    const [a, b] = genPair(), g = gcd(a, b), l = lcm(a, b);
+    const opts = numOpts(l, [a * b, l * 2, g, l % 2 === 0 ? l / 2 : l + b, l + a]);
+    return { cat: 'KPK', q: `KPK dari <b>${a}</b> dan <b>${b}</b> adalah …`, opts: opts.map(String), ans: opts.indexOf(l), exp: fpbKpkExplain(a, b),
+      hint: `Tulis faktorisasi prima ${a} dan ${b}, lalu ambil SEMUA faktor dengan pangkat TERBESAR.` };
+  },
+  hitung() {
+    const s = rand(1, 80), e = s + 19, ps = range(s, e).filter(isPrime), c = ps.length;
+    const opts = numOpts(c, [c + 1, c - 1, c + 2, c - 2]);
+    return { cat: 'Saringan', q: `Ada berapa bilangan prima dari <b>${s}</b> sampai <b>${e}</b>?`, opts: opts.map(String), ans: opts.indexOf(c),
+      exp: `<p>Bilangan prima dari ${s} sampai ${e}: <b>${ps.join(', ')}</b> — ada <b>${c}</b> bilangan.</p>${s <= 1 ? '<p class="small">Ingat, 1 bukan prima!</p>' : ''}`,
+      hint: 'Ingat daftar prima dari Hutan Eratosthenes: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97.' };
+  }
+};
+const L5 = {
+  T: 30, MAX: 8,
+  start() {
+    this.hp = this.MAX; this.hearts = 3; this.last = null; this.qn = 0;
+    GB().innerHTML = `<div id="l5"><div class="card boss-area"><div class="boss" id="l5boss">👹</div><div class="hpwrap"><b>Raja Komposit</b>
+      <div class="hpbar"><div class="hpfill" id="l5hp"></div></div><div class="small" id="l5hpt"></div></div>
+      <div class="center"><div class="small">Nyawamu</div><div class="hearts" id="l5hearts"></div></div></div><div id="l5q"></div></div>`;
+    this.w = $('#l5');
+    this.w.addEventListener('click', e => {
+      const o = e.target.closest('[data-o]'); if (o) { this.answer(+o.dataset.o); return; }
+      if (e.target.closest('[data-next]')) this.after();
+    });
+    this.renderBoss(); this.ask();
+  },
+  stat() { setStat(`Soal ke-${this.qn} · ❌ Salah: ${G.mistakes} · 💡 ${G.hints}`); },
+  renderBoss() {
+    $('#l5hp').style.width = (this.hp / this.MAX * 100) + '%'; $('#l5hpt').textContent = `Nyawa: ${this.hp}/${this.MAX}`;
+    $('#l5hearts').textContent = '❤️'.repeat(this.hearts) + '🖤'.repeat(3 - this.hearts);
+  },
+  ask() {
+    clearTimers(); let type; const types = Object.keys(GEN);
+    do { type = pick(types); } while (type === this.last); this.last = type;
+    this.q = GEN[type](); this.done = false; this.t = this.T; this.qn++; this.stat();
+    $('#l5q').innerHTML = `<div class="card"><span class="qcat">${this.q.cat}</span><div class="qtext">${this.q.q}</div>
+      <div class="timer"><div class="tbar" id="l5bar"></div></div>
+      <div class="opts">${this.q.opts.map((o, i) => `<button class="btn" data-o="${i}">${o}</button>`).join('')}</div></div><div id="l5fb"></div>`;
+    const bar = $('#l5bar');
+    timers.push(setInterval(() => {
+      if (G.paused || this.done) return; this.t -= 0.1;
+      bar.style.width = Math.max(0, this.t / this.T * 100) + '%'; if (this.t <= 8) bar.classList.add('low');
+      if (this.t <= 0) this.answer(null);
+    }, 100));
+  },
+  answer(i) {
+    if (this.done) return; this.done = true; clearTimers();
+    const ok = i === this.q.ans;
+    $$('[data-o]', this.w).forEach((b, k) => { b.disabled = true; if (k === this.q.ans) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    let h;
+    if (ok) {
+      this.hp--; const bs = $('#l5boss'); bs.classList.remove('hit'); void bs.offsetWidth; bs.classList.add('hit');
+      h = `<div class="fb show good"><b>💥 Serangan tepat! Raja Komposit terluka!</b>${this.q.exp}</div>`;
+    } else {
+      this.hearts--; G.mistakes++; const hs = $('#l5hearts'); hs.classList.remove('hit'); void hs.offsetWidth; hs.classList.add('hit');
+      h = `<div class="fb show bad"><b>${i === null ? '⏰ Waktu habis!' : '😵 Raja Komposit menyerang balik!'}</b> Jawaban yang benar: <b>${this.q.opts[this.q.ans]}</b>.${this.q.exp}</div>`;
+    }
+    this.renderBoss(); this.stat();
+    const end = this.hp <= 0 || this.hearts <= 0;
+    h += `<div class="center"><button class="btn big ${end ? 'green' : ''}" data-next="1">${this.hp <= 0 ? '👑 Lihat kemenangan!' : this.hearts <= 0 ? 'Lihat hasil' : 'Serang lagi! ⚔️'}</button></div>`;
+    $('#l5fb').innerHTML = h;
+  },
+  after() {
+    if (this.hp <= 0) {
+      $('#l5boss').textContent = '😵';
+      finishLevel(4, true, this.hearts, 100 + 30 * this.hearts - 5 * G.hints, `Kamu mengalahkan Raja Komposit dengan ${this.hearts} nyawa tersisa!`);
+    } else if (this.hearts <= 0) {
+      finishLevel(4, false, 0, 0, 'Raja Komposit masih terlalu kuat. Pelajari penjelasan tiap soal, lalu coba lagi — kamu pasti bisa! 💪');
+    } else this.ask();
+  },
+  hint() { return this.done ? null : `<p>${this.q.hint}</p>`; }
+};
+
+const LV = [L1, L2, L3, L4, L5];
+
+/* ================= INISIALISASI ================= */
+loadProgress(); newFact(); renderMenu();
+</script>
+</body>
+</html>
