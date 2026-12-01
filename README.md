@@ -2,14 +2,30 @@
 
 Game edukasi bilangan prima untuk siswa SMP kelas 7–8. Bebaskan **Kerajaan Angka** dari monster Komposit dengan menguasai bilangan prima!
 
-## ⬇️ Download & Main
+## ▶️ Main Sekarang
 
-| | |
+### 👉 [**KLIK DI SINI UNTUK BERMAIN**](https://nadasyifakamiliaaa-creator.github.io/projek-Teori-Bilangan-Kelompok-10/)
+
+Bisa langsung dimainkan di browser HP maupun laptop, tanpa install.
+
+## 📲 Pasang sebagai Aplikasi (HP & Laptop)
+
+PrimeQuest bisa dipasang seperti aplikasi: muncul ikon di layar utama, terbuka layar penuh, dan **bisa dimainkan tanpa internet** setelah dibuka sekali.
+
+Buka [link permainan](https://nadasyifakamiliaaa-creator.github.io/projek-Teori-Bilangan-Kelompok-10/), lalu tekan tombol **📲 Pasang Aplikasi** di menu utama. Bisa juga dengan cara manual:
+
+| Perangkat | Cara memasang |
 |---|---|
-| ▶️ **Main langsung di browser** | [Klik di sini untuk bermain](https://nadasyifakamiliaaa-creator.github.io/projek-Teori-Bilangan-Kelompok-10/PrimeQuest.html) |
-| 📦 **Download game (ZIP)** | [Download PrimeQuest.zip](https://github.com/nadasyifakamiliaaa-creator/projek-Teori-Bilangan-Kelompok-10/archive/refs/heads/main.zip) |
+| 🤖 **HP Android** (Chrome) | Menu **⋮** → **Instal aplikasi** / **Tambahkan ke layar utama** |
+| 🍎 **iPhone / iPad** (Safari) | Tombol **Bagikan ⬆️** → **Tambahkan ke Layar Utama** |
+| 💻 **Laptop Windows / Chromebook** (Chrome / Edge) | Ikon **pasang ⊕** di ujung kanan kolom alamat → **Instal** |
+| 🖥️ **Mac** (Safari) | Menu **File** → **Tambahkan ke Dock** |
 
-**Cara main setelah download:** ekstrak file ZIP, lalu buka `PrimeQuest.html` dengan browser (Chrome, Edge, Firefox, Safari). Tidak perlu install dan tidak perlu internet. Bisa dimainkan di HP maupun laptop.
+## 📦 Download File (Tanpa Internet)
+
+[**⬇️ Download PrimeQuest.zip**](https://github.com/nadasyifakamiliaaa-creator/projek-Teori-Bilangan-Kelompok-10/archive/refs/heads/main.zip)
+
+Ekstrak file ZIP, lalu buka `PrimeQuest.html` dengan browser. Cara ini paling cocok untuk laptop.
 
 ## 🎮 Isi Permainan
 

@@ -3,8 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7ee0ff">
+<meta name="theme-color" content="#8338ec">
 <title>PrimeQuest: Petualangan Bilangan Prima</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PrimeQuest">
 <style>
 :root{
   --ink:#2d3047;--muted:#6b6f86;--pri:#ff7a59;--ok:#2bb673;--bad:#ef476f;--warn:#ffb703;
@@ -214,6 +221,7 @@ p{margin:.45em 0}
   </div>
   <button class="btn big wide green" onclick="openMap()">▶ Mulai Petualangan</button>
   <button class="btn big wide purple" onclick="show('guru')">👩‍🏫 Untuk Guru</button>
+  <button class="btn big wide blue" id="installBtn" onclick="installApp()">📲 Pasang Aplikasi di HP / Laptop</button>
   <div class="fact"><b>💡 Tahukah Kamu?</b> <span class="factTxt"></span> <button class="linkbtn" onclick="newFact()">Fakta lain ›</button></div>
   <div class="center"><button class="linkbtn" onclick="confirmReset()">🗑️ Hapus progres</button></div>
 </section>
@@ -1104,8 +1112,47 @@ const L5 = {
 
 const LV = [L1, L2, L3, L4, L5];
 
+/* ================= PASANG APLIKASI (PWA) ================= */
+const PLAY_URL = 'https://nadasyifakamiliaaa-creator.github.io/projek-Teori-Bilangan-Kelompok-10/';
+let installEvt = null;
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => {
+  installEvt = null; const b = $('#installBtn'); if (b) b.style.display = 'none';
+  modal('✅ Terpasang!', '<p>PrimeQuest sudah terpasang. Cari ikon <b>PrimeQuest</b> di layar utama atau daftar aplikasimu.</p>');
+});
+function installApp() {
+  if (location.protocol === 'file:') {
+    modal('📲 Pasang Aplikasi', `<p>Kamu sedang membuka file hasil download. Untuk memasang PrimeQuest sebagai aplikasi, buka dulu alamat ini di browser:</p>
+      <p><a href="${PLAY_URL}" target="_blank" rel="noopener"><b>${PLAY_URL}</b></a></p><p>Lalu tekan tombol <b>📲 Pasang Aplikasi</b> lagi.</p>`);
+    return;
+  }
+  if (installEvt) {
+    installEvt.prompt();
+    installEvt.userChoice.finally(() => { installEvt = null; });
+    return;
+  }
+  if (isIOS()) {
+    modal('📲 Pasang di iPhone / iPad', `<ol><li>Buka halaman ini dengan <b>Safari</b>.</li>
+      <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas ⬆️) di bawah atau atas layar.</li>
+      <li>Gulir lalu pilih <b>"Tambahkan ke Layar Utama"</b> (<i>Add to Home Screen</i>).</li>
+      <li>Ketuk <b>Tambah</b>. Ikon PrimeQuest muncul di layar utama!</li></ol>
+      <p class="small muted">Setelah dibuka sekali, game tetap bisa dimainkan tanpa internet.</p>`);
+    return;
+  }
+  modal('📲 Pasang Aplikasi', `<p><b>HP Android (Chrome):</b> ketuk menu <b>⋮</b> di kanan atas → <b>"Instal aplikasi"</b> atau <b>"Tambahkan ke layar utama"</b>.</p>
+    <p><b>Laptop (Chrome / Edge):</b> klik ikon <b>pasang</b> (⊕ atau 🖥️) di ujung kanan kolom alamat, atau menu <b>⋮</b> → <b>"Instal PrimeQuest"</b> / <b>"Aplikasi → Instal situs ini sebagai aplikasi"</b>.</p>
+    <p><b>Mac (Safari):</b> menu <b>File → Tambahkan ke Dock</b>.</p>
+    <p class="small muted">Setelah terpasang, game bisa dimainkan tanpa internet.</p>`);
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
+}
+
 /* ================= INISIALISASI ================= */
 loadProgress(); newFact(); renderMenu();
+if (isStandalone()) { const b = $('#installBtn'); if (b) b.style.display = 'none'; }
 </script>
 </body>
 </html>
