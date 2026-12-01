@@ -34,6 +34,7 @@ p{margin:.45em 0}
 .mono{font-family:Consolas,"Courier New",monospace}
 .btn{font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:16px;padding:12px 18px;min-height:50px;cursor:pointer;
   color:#fff;background:var(--pri);box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .08s,filter .2s;margin:4px;touch-action:manipulation}
+a.btn{display:inline-block;text-decoration:none;line-height:26px}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .btn:disabled{filter:grayscale(.7) opacity(.6);cursor:default}
 .btn.green{background:var(--ok)}.btn.red{background:var(--bad)}.btn.blue{background:var(--blue)}.btn.purple{background:var(--purple)}
@@ -1114,8 +1115,11 @@ const LV = [L1, L2, L3, L4, L5];
 
 /* ================= PASANG APLIKASI (PWA) ================= */
 const PLAY_URL = 'https://nadasyifakamiliaaa-creator.github.io/projek-Teori-Bilangan-Kelompok-10/';
+const APK_URL = 'https://github.com/nadasyifakamiliaaa-creator/projek-Teori-Bilangan-Kelompok-10/releases/latest/download/PrimeQuest.apk';
 let installEvt = null;
-const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isAndroidApp = () => /PrimeQuestApp/.test(navigator.userAgent);
+const isAndroid = () => /android/i.test(navigator.userAgent);
+const isStandalone = () => isAndroidApp() || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 window.addEventListener('appinstalled', () => {
@@ -1123,6 +1127,14 @@ window.addEventListener('appinstalled', () => {
   modal('✅ Terpasang!', '<p>PrimeQuest sudah terpasang. Cari ikon <b>PrimeQuest</b> di layar utama atau daftar aplikasimu.</p>');
 });
 function installApp() {
+  if (isAndroid()) {
+    modal('📲 Pasang di HP Android', `<p><b>Cara 1 – Download APK</b> (paling mudah):</p>
+      <p class="center"><a class="btn green big" href="${APK_URL}">⬇️ Download PrimeQuest.apk</a></p>
+      <p class="small">Setelah selesai diunduh, buka file-nya lalu ketuk <b>Instal</b>. Jika muncul peringatan, izinkan <b>"Instal dari sumber tidak dikenal"</b>.</p>
+      ${installEvt ? '<p><b>Cara 2 – Pasang dari browser:</b></p><p class="center"><button class="btn blue" id="pwaBtn">📲 Pasang langsung</button></p>' : ''}`);
+    const pb = $('#pwaBtn'); if (pb) pb.onclick = () => { closeModal(); installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; }); };
+    return;
+  }
   if (location.protocol === 'file:') {
     modal('📲 Pasang Aplikasi', `<p>Kamu sedang membuka file hasil download. Untuk memasang PrimeQuest sebagai aplikasi, buka dulu alamat ini di browser:</p>
       <p><a href="${PLAY_URL}" target="_blank" rel="noopener"><b>${PLAY_URL}</b></a></p><p>Lalu tekan tombol <b>📲 Pasang Aplikasi</b> lagi.</p>`);

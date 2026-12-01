@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.kelompok10.primequest'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'id.kelompok10.primequest'
+        minSdk 21
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+    }
+
+    signingConfigs {
+        // Kunci tetap (bukan rahasia) agar APK versi baru bisa menimpa versi lama tanpa uninstall.
+        fixed {
+            storeFile file('primequest.keystore')
+            storePassword 'primequest'
+            keyAlias 'primequest'
+            keyPassword 'primequest'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

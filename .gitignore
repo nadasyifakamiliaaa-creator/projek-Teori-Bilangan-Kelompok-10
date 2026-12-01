@@ -1,0 +1,8 @@
+.gradle/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/app/src/main/res/mipmap-*/
+android/local.properties
+*.apk

@@ -1,6 +1,6 @@
 // Service worker PrimeQuest: menyimpan game agar bisa dimainkan tanpa internet.
 // Naikkan nomor versi setiap kali file game diperbarui.
-const CACHE = 'primequest-v1';
+const CACHE = 'primequest-v2';
 const FILES = [
   './',
   './index.html',

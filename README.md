@@ -2,6 +2,16 @@
 
 Game edukasi bilangan prima untuk siswa SMP kelas 7–8. Bebaskan **Kerajaan Angka** dari monster Komposit dengan menguasai bilangan prima!
 
+## 📱 Download Aplikasi Android (APK)
+
+### 👉 [**⬇️ DOWNLOAD PrimeQuest.apk**](https://github.com/nadasyifakamiliaaa-creator/projek-Teori-Bilangan-Kelompok-10/releases/latest/download/PrimeQuest.apk)
+
+Buka link di atas dari HP Android. File APK langsung terunduh. Buka file-nya lalu ketuk **Instal**.
+Jika muncul peringatan, izinkan **"Instal dari sumber tidak dikenal"** untuk browser atau file manager kamu.
+Game bisa dimainkan tanpa internet.
+
+> 🍎 **iPhone/iPad:** Apple tidak mengizinkan pemasangan aplikasi dari luar App Store, jadi tidak ada file APK atau IPA. Pakai cara **Tambahkan ke Layar Utama** di bawah. Hasilnya sama: ada ikon aplikasi dan bisa dimainkan offline.
+
 ## ▶️ Main Sekarang
 
 ### 👉 [**KLIK DI SINI UNTUK BERMAIN**](https://nadasyifakamiliaaa-creator.github.io/projek-Teori-Bilangan-Kelompok-10/)
